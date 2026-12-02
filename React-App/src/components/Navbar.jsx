@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/useTheme.js";
 import { useAuth } from "../context/useAuth.js";
+import NotificationBell from "./NotificationBell";
 
 /**
  * ElectionVerify AI - Primary Navigation Header
@@ -79,6 +80,7 @@ function Navbar() {
               <NavLink to="/profile" className={getLinkClass}>
                 Profile
               </NavLink>
+              <NotificationBell />
               {(user?.role === "reviewer" || user?.role === "admin") && (
                 <NavLink to="/reviewer-queue" className={getLinkClass}>
                   Review Queue
@@ -156,8 +158,9 @@ function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Controls: Theme Toggle & Hamburger Button */}
+        {/* Mobile Controls: Notification Bell, Theme Toggle & Hamburger Button */}
         <div className="flex items-center gap-3 sm:hidden">
+          {isAuthenticated && <NotificationBell />}
           {/* Theme Toggle Button (Mobile) */}
           <button
             type="button"

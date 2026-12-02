@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -77,6 +78,7 @@ export function Navbar() {
               <Link href="/profile" className={getLinkClass("/profile")}>
                 Profile
               </Link>
+              <NotificationBell />
               {user?.avatarUrl ? (
                 <Link
                   href="/profile"
@@ -149,6 +151,7 @@ export function Navbar() {
 
         {/* Mobile Controls */}
         <div className="flex items-center gap-3 sm:hidden">
+          {isAuthenticated && <NotificationBell />}
           {/* Mobile Theme Toggle */}
           <button
             type="button"
