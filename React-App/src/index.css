@@ -45,10 +45,6 @@
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
-  main.bg-background {
-    background-color: transparent;
-  }
-
   button,
   input,
   textarea,
@@ -128,4 +124,9 @@
   .card-hover {
     @apply transition-shadow hover:shadow-md;
   }
+}
+
+/* Keep <main class="bg-background"> transparent so the global ParticleNetwork remains visible */
+main.bg-background {
+  background-color: transparent;
 }
