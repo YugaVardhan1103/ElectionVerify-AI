@@ -3,6 +3,35 @@ import { Claim } from "../models/Claim.js";
 import { CLAIM_STATUS, VERDICTS, REVIEW_STATUS, USER_ROLES } from "../config/constants.js";
 
 /**
+ * Stateless AI Claim Analysis (for Next.js Prisma backend)
+ * POST /api/verification/analyze
+ */
+export async function analyzeClaim(req, res, next) {
+  try {
+    const { claimText, context, language } = req.body || {};
+    if (!claimText || typeof claimText !== "string" || claimText.trim().length < 5) {
+      return res.status(400).json({
+        success: false,
+        error: "claimText must be at least 5 characters.",
+      });
+    }
+
+    const analysis = await verificationService.analyzeClaimContent({
+      claimText: claimText.trim(),
+      context: typeof context === "string" ? context.trim() : "",
+      language: typeof language === "string" ? language : "English",
+    });
+
+    res.status(200).json({
+      success: true,
+      data: { analysis },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
  * Trigger AI Verification Pipeline for a Claim
  * POST /api/verification/claims/:id/verify
  */

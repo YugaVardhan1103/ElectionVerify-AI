@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  analyzeClaim,
   triggerVerification,
   submitHumanReview,
   getPendingReviews,
@@ -9,6 +10,13 @@ import { validateHumanReview } from "../middleware/validate.js";
 import { USER_ROLES } from "../config/constants.js";
 
 const router = Router();
+
+// Stateless AI verification analysis (for Next.js Prisma database)
+router.post(
+  "/analyze",
+  requireAuth,
+  analyzeClaim
+);
 
 // Authenticated users (claim owner, reviewers, admins) can trigger verification pipelines
 router.post(

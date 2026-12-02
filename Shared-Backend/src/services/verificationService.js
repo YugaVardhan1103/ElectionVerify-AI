@@ -192,6 +192,66 @@ const activeVerifications = new Map();
  * ElectionVerify AI - Verification Pipeline Service
  */
 export class VerificationService {
+  /**
+   * Run stateless evidence retrieval + AI verification + validation without persisting to MongoDB.
+   * Used by both the Mongoose pipeline and the Next.js Prisma backend.
+   */
+  async analyzeClaimContent({ claimText, context = "", language = "English" }) {
+    const retrievalResult = await evidenceRetrievalService.retrieveEvidence({
+      claimText,
+      context,
+    });
+
+    const sources = Array.isArray(retrievalResult.sources)
+      ? retrievalResult.sources
+      : [];
+
+    const aiProvider = getAiProvider();
+
+    const rawOutcome = await aiProvider.verifyClaim({
+      claimText,
+      context,
+      language,
+      evidence: sources,
+    });
+
+    let aiOutcome = validateAiOutcome(rawOutcome, sources);
+
+    if (
+      !aiProvider.isConfigured() ||
+      aiOutcome.aiMetadata?.isConfigured !== true ||
+      sources.length === 0
+    ) {
+      aiOutcome = {
+        ...aiOutcome,
+        verdictId: VERDICTS.INSUFFICIENT_EVIDENCE.id,
+        summary:
+          "Automated verification could not be completed because usable evidence or an AI provider was unavailable.",
+        assessment:
+          "The claim requires review by an authorized human reviewer. No definitive automated finding has been established.",
+        supportingEvidence: [],
+        contradictingEvidence: [],
+      };
+    }
+
+    const status =
+      aiOutcome.verdictId === VERDICTS.INSUFFICIENT_EVIDENCE.id
+        ? CLAIM_STATUS.UNDER_REVIEW
+        : CLAIM_STATUS.COMPLETED;
+
+    return {
+      verdictId: aiOutcome.verdictId,
+      status,
+      summary: aiOutcome.summary,
+      assessment: aiOutcome.assessment,
+      evidenceAssessment: aiOutcome.evidenceAssessment || "",
+      supportingEvidence: aiOutcome.supportingEvidence || [],
+      contradictingEvidence: aiOutcome.contradictingEvidence || [],
+      sources,
+      aiMetadata: aiOutcome.aiMetadata,
+    };
+  }
+
   async runVerificationPipeline(claimId) {
     if (!claimId || !mongoose.isValidObjectId(claimId)) {
       const error = new Error(

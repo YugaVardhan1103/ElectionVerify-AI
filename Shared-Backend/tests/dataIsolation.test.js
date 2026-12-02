@@ -1,6 +1,8 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
+import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 
 import app from "../src/app.js";
 import { connectDB, disconnectDB } from "../src/config/db.js";
@@ -315,7 +317,39 @@ describe("5. Multi-User Data Isolation & Ownership Security", () => {
     assert.equal(savePrivate.status, 404, "User Beta cannot bookmark another user's private claim");
   });
 
-  it("13. Legitimate Owner Deletion: User Alpha can delete their own claim", async () => {
+  it("13. Next.js vs React Isolation: Same email in Next.js must NOT see React user's private claims", async () => {
+    const nextJsSecret =
+      process.env.NEXTJS_JWT_SECRET ||
+      "electionverify_nextjs_jwt_secure_secret_key_2026";
+    const nextJsUserId = new mongoose.Types.ObjectId().toString();
+    const nextJsToken = jwt.sign(
+      { id: nextJsUserId, email: alphaEmail, role: "user" },
+      nextJsSecret,
+      { expiresIn: "1h" }
+    );
+
+    const mineRes = await fetch(`http://127.0.0.1:${port}/api/claims?mine=true`, {
+      headers: { Authorization: `Bearer ${nextJsToken}` },
+    });
+    assert.equal(mineRes.status, 200);
+    const mineData = await mineRes.json();
+    assert.equal(
+      mineData.data.claims.length,
+      0,
+      "Next.js user with same email must not inherit React user's private claims"
+    );
+
+    const directRes = await fetch(`http://127.0.0.1:${port}/api/claims/${alphaPrivateClaimId}`, {
+      headers: { Authorization: `Bearer ${nextJsToken}` },
+    });
+    assert.equal(
+      directRes.status,
+      404,
+      "Next.js user with same email must not access React user's private claim by ID"
+    );
+  });
+
+  it("14. Legitimate Owner Deletion: User Alpha can delete their own claim", async () => {
     const del = await fetch(`http://127.0.0.1:${port}/api/claims/${alphaPrivateClaimId}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${alphaToken}` },

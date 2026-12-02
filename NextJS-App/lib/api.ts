@@ -15,18 +15,25 @@ export const API_BASE_URL = resolveApiBaseUrl(
 );
 
 /**
- * Builds the fully qualified request URL, safely routing authentication
- * through Next.js internal Prisma routes while sending shared data requests
- * to the Shared-Backend.
+ * Builds the fully qualified request URL, routing authentication, claims,
+ * and verification reports through Next.js internal Prisma routes
+ * (electionverify_nextjs), while keeping Cloudinary evidence uploads on
+ * the Shared-Backend.
  */
 export function buildApiUrl(endpoint: string): string {
-  // Authentication endpoints run on Next.js dedicated Prisma MongoDB database (electionverify_nextjs)
-  if (endpoint.startsWith("/auth/")) {
-    return `/api${endpoint}`;
+  const normalized = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+
+  if (
+    normalized.startsWith("/auth/") ||
+    (normalized.startsWith("/claims") &&
+      !normalized.startsWith("/claims/upload-evidence")) ||
+    normalized.startsWith("/verification/")
+  ) {
+    return `/api${normalized}`;
   }
 
   const base = API_BASE_URL.replace(/\/+$/, "");
-  let path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  let path = normalized;
   if (base.endsWith("/api") && path.startsWith("/api/")) {
     path = path.slice(4);
   }

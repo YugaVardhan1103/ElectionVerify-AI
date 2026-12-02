@@ -22,17 +22,10 @@ async function resolveUserFromToken(token) {
     }
   }
 
-  let user = null;
-  if (decoded.id && mongoose.isValidObjectId(decoded.id)) {
-    user = await User.findById(decoded.id);
-  }
-  if (!user && decoded.email) {
-    user = await User.findOne({ email: decoded.email.toLowerCase() });
-  }
-
-  if (!user && isNextJsToken && decoded.id) {
-    // Seamless support for authenticated users from Next.js dedicated database
-    user = {
+  if (isNextJsToken && decoded.id) {
+    // Keep Next.js (Prisma) users strictly isolated from React (Shared-Backend) users
+    // even when both apps authenticate with the same email address.
+    return {
       _id: mongoose.isValidObjectId(decoded.id)
         ? new mongoose.Types.ObjectId(decoded.id)
         : new mongoose.Types.ObjectId(),
@@ -42,6 +35,14 @@ async function resolveUserFromToken(token) {
       accountStatus: "Active",
       source: "nextjs",
     };
+  }
+
+  let user = null;
+  if (decoded.id && mongoose.isValidObjectId(decoded.id)) {
+    user = await User.findById(decoded.id);
+  }
+  if (!user && decoded.email) {
+    user = await User.findOne({ email: decoded.email.toLowerCase() });
   }
 
   return user;
