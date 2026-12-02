@@ -440,10 +440,12 @@ export class ClaimService {
       };
     }
 
-    // Platform-wide / Public metrics
+    // Platform-wide / Public + Current User's visible metrics (matches getClaims)
     const publicFilter =
       currentUser && (currentUser.role === "admin" || currentUser.role === "reviewer")
         ? {}
+        : currentUser
+        ? { $or: [{ isPublic: true }, { submittedBy: currentUser._id }] }
         : { isPublic: true };
 
     const [totalClaims, completed, underReview, inVerification, rejected, verdictCounts] =
@@ -456,7 +458,7 @@ export class ClaimService {
         Claim.aggregate([
           {
             $match: {
-              ...(publicFilter.isPublic !== undefined ? { isPublic: true } : {}),
+              ...publicFilter,
               verdictId: { $ne: null },
             },
           },

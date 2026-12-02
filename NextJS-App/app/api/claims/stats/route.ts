@@ -65,6 +65,8 @@ export async function GET(req: NextRequest) {
       const publicWhere =
         user && (user.role === "admin" || user.role === "reviewer")
           ? {}
+          : user
+          ? { OR: [{ isPublic: true }, { submittedBy: user.id }] }
           : { isPublic: true };
       stats = await computeStats(publicWhere);
     }
