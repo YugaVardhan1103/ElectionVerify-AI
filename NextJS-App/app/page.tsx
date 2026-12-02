@@ -8,7 +8,7 @@ export default function Home() {
         {/* Hero Section */}
         <section className="mx-auto max-w-7xl px-6 py-20 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <p className="mb-4 text-sm font-semibold tracking-wide text-brand-600 dark:text-brand-400">
                 AI-POWERED ELECTION INFORMATION VERIFICATION
               </p>
@@ -40,7 +40,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6 lg:flex lg:justify-end">
               <HeroVerificationPreview />
             </div>
           </div>

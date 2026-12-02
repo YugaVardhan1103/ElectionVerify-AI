@@ -96,11 +96,17 @@ function HeroVerificationPreview() {
   const currentStage = STAGES[stage];
 
   return (
-    <div
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="relative rounded-2xl border border-border bg-surface p-6 shadow-xl transition-all duration-300 hover:border-brand-500/60"
-    >
+    <div className="relative w-full max-w-[480px] lg:ml-auto">
+      {/* Ambient Color Glow Behind Card */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-brand-600/25 via-indigo-500/15 to-emerald-500/20 opacity-80 blur-2xl dark:from-brand-500/25 dark:via-indigo-500/20 dark:to-emerald-500/20"
+      />
+      <div
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="relative rounded-2xl border border-brand-200/80 bg-gradient-to-br from-white via-blue-50/60 to-indigo-50/80 p-6 shadow-2xl backdrop-blur-sm transition-all duration-300 hover:border-brand-400 dark:border-slate-700/80 dark:from-[#162038] dark:via-[#1b2947] dark:to-[#131d33] dark:hover:border-brand-500/70"
+      >
       {/* Top Progress Bar */}
       <div className="mb-4 h-1 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
         <div
@@ -228,6 +234,7 @@ function HeroVerificationPreview() {
             />
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

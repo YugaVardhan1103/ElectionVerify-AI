@@ -10,7 +10,7 @@ function Home() {
       {/* Hero Section */}
       <section className="mx-auto max-w-7xl px-6 py-20 lg:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
 
           <p className="mb-5 font-semibold tracking-wide text-brand-600">
             AI-POWERED ELECTION INFORMATION VERIFICATION
@@ -51,7 +51,7 @@ function Home() {
 
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-6 lg:flex lg:justify-end">
             <HeroVerificationPreview />
           </div>
         </div>
