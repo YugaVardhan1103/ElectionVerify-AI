@@ -1,41 +1,48 @@
 import Link from "next/link";
+import { HeroVerificationPreview } from "@/components/HeroVerificationPreview";
 
 export default function Home() {
   return (
     <>
       <main>
         {/* Hero Section */}
-        <section className="mx-auto max-w-7xl px-6 py-24">
-          <div className="max-w-3xl">
-            <p className="mb-4 text-sm font-semibold tracking-wide text-brand-600 dark:text-brand-400">
-              AI-POWERED ELECTION INFORMATION VERIFICATION
-            </p>
+        <section className="mx-auto max-w-7xl px-6 py-20 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="mb-4 text-sm font-semibold tracking-wide text-brand-600 dark:text-brand-400">
+                AI-POWERED ELECTION INFORMATION VERIFICATION
+              </p>
 
-            <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl text-text-primary">
-              Don&apos;t just believe it.
-              <span className="block text-brand-600 dark:text-brand-400">
-                Verify it.
-              </span>
-            </h1>
+              <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl text-text-primary">
+                Don&apos;t just believe it.
+                <span className="block text-brand-600 dark:text-brand-400">
+                  Verify it.
+                </span>
+              </h1>
 
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
-              Investigate election-related claims with evidence-grounded analysis,
-              transparent verification reports, and human oversight. Make informed
-              decisions based on facts.
-            </p>
+              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
+                Investigate election-related claims with evidence-grounded analysis,
+                transparent verification reports, and human oversight. Make informed
+                decisions based on facts.
+              </p>
 
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link href="/signup" className="btn-primary">
-                Get Started
-              </Link>
-              <a href="#how-it-works" className="btn-secondary">
-                How It Works
-              </a>
+              <div className="mt-8 flex flex-wrap gap-4">
+                <Link href="/signup" className="btn-primary">
+                  Get Started
+                </Link>
+                <a href="#how-it-works" className="btn-secondary">
+                  How It Works
+                </a>
+              </div>
+
+              <p className="mt-5 text-sm text-text-secondary">
+                Evidence-driven information &bull; Transparent analysis &bull; Human oversight
+              </p>
             </div>
 
-            <p className="mt-5 text-sm text-text-secondary">
-              Evidence-driven information &bull; Transparent analysis &bull; Human oversight
-            </p>
+            <div className="lg:col-span-5">
+              <HeroVerificationPreview />
+            </div>
           </div>
         </section>
 

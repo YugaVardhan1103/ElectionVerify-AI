@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom";
+import HeroVerificationPreview from "../components/HeroVerificationPreview";
 
 function Home() {
   return (
@@ -7,9 +8,9 @@ function Home() {
     <main>
 
       {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-
-        <div className="max-w-3xl">
+      <section className="mx-auto max-w-7xl px-6 py-20 lg:py-24">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-7">
 
           <p className="mb-5 font-semibold tracking-wide text-brand-600">
             AI-POWERED ELECTION INFORMATION VERIFICATION
@@ -48,6 +49,11 @@ function Home() {
             Human oversight.
           </p>
 
+          </div>
+
+          <div className="lg:col-span-5">
+            <HeroVerificationPreview />
+          </div>
         </div>
 
       </section>
