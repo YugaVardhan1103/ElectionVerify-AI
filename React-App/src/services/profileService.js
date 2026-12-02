@@ -71,23 +71,32 @@ export async function getProfile() {
  * @param {string} updates.email
  * @returns {Promise<{ success: boolean, profile?: object, error?: string, message?: string, isDemo?: boolean }>}
  */
-export async function updateProfile({ name, email } = {}) {
-  const nameValidation = validateName(name);
-  if (!nameValidation.isValid) {
-    return { success: false, error: nameValidation.error };
+export async function updateProfile({ name, email, avatarUrl } = {}) {
+  const payload = {};
+
+  if (name !== undefined) {
+    const nameValidation = validateName(name);
+    if (!nameValidation.isValid) {
+      return { success: false, error: nameValidation.error };
+    }
+    payload.name = name.trim();
   }
 
-  const emailValidation = validateEmail(email);
-  if (!emailValidation.isValid) {
-    return { success: false, error: emailValidation.error };
+  if (email !== undefined) {
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
+      return { success: false, error: emailValidation.error };
+    }
+    payload.email = email.trim();
+  }
+
+  if (avatarUrl !== undefined) {
+    payload.avatarUrl = avatarUrl;
   }
 
   const res = await request("/users/profile", {
     method: "PUT",
-    body: JSON.stringify({
-      name: name.trim(),
-      email: email.trim(),
-    }),
+    body: JSON.stringify(payload),
   });
 
   if (res.success && res.data?.profile) {

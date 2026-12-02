@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Card from "@/components/Card";
@@ -8,7 +8,7 @@ import Button from "@/components/Button";
 import FormInput from "@/components/FormInput";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
-import { userApi } from "@/lib/api";
+import { userApi, claimsApi } from "@/lib/api";
 import { SUPPORTED_LANGUAGES } from "@/constants/verdicts";
 import { validateName, validateEmail } from "@/lib/validators";
 import { UserProfile } from "@/types";
@@ -43,6 +43,11 @@ export default function ProfilePage() {
 
   // Logout modal state
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+
+  // Avatar upload state
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
 
   useEffect(() => {
     async function loadProfile() {
@@ -133,6 +138,59 @@ export default function ProfilePage() {
     router.push("/");
   };
 
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = "";
+    setAvatarError("");
+
+    const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      setAvatarError("Please select a JPG, PNG, or WEBP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError("Profile picture must be under 5 MB.");
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const uploadRes = await claimsApi.uploadEvidenceImages([file]);
+      if (!uploadRes.success || !uploadRes.images?.[0]) {
+        setAvatarError(uploadRes.error || "Failed to upload profile picture.");
+        return;
+      }
+      const img = uploadRes.images[0] as any;
+      const secureUrl = img.secureUrl || img.secure_url || img.url;
+      const saveRes = await userApi.updateProfile({ avatarUrl: secureUrl });
+      if (saveRes.success && saveRes.profile) {
+        setProfile(saveRes.profile);
+      } else {
+        setAvatarError(saveRes.error || "Failed to save profile picture.");
+      }
+    } catch {
+      setAvatarError("An unexpected error occurred while uploading.");
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setAvatarError("");
+    setIsUploadingAvatar(true);
+    try {
+      const saveRes = await userApi.updateProfile({ avatarUrl: null });
+      if (saveRes.success && saveRes.profile) {
+        setProfile(saveRes.profile);
+      } else {
+        setAvatarError(saveRes.error || "Failed to remove profile picture.");
+      }
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
   return (
     <ProtectedRoute>
       <main className="min-h-screen bg-background px-6 py-10">
@@ -149,19 +207,52 @@ export default function ProfilePage() {
           {/* User Overview Card */}
           <Card>
             <div className="flex flex-col items-center gap-6 sm:flex-row">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-2xl font-bold text-brand-700 ring-2 ring-border shadow-sm dark:bg-brand-950 dark:text-brand-300">
-                {profile?.avatarUrl ? (
-                  <img
-                    src={profile.avatarUrl}
-                    alt={profile.name || name}
-                    className="h-full w-full object-cover rounded-full"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).style.display = "none";
-                    }}
-                  />
-                ) : (
-                  getInitials(profile?.name || name)
-                )}
+              <div className="relative shrink-0">
+                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-brand-100 text-2xl font-bold text-brand-700 ring-2 ring-border shadow-sm dark:bg-brand-950 dark:text-brand-300">
+                  {profile?.avatarUrl ? (
+                    <img
+                      src={profile.avatarUrl}
+                      alt={profile.name || name}
+                      className="h-full w-full object-cover rounded-full"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).style.display = "none";
+                      }}
+                    />
+                  ) : (
+                    getInitials(profile?.name || name)
+                  )}
+                </div>
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  onChange={handleAvatarChange}
+                  className="hidden"
+                  aria-label="Upload profile picture"
+                />
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={isUploadingAvatar}
+                  title={profile?.avatarUrl ? "Change profile picture" : "Add profile picture"}
+                  aria-label={profile?.avatarUrl ? "Change profile picture" : "Add profile picture"}
+                  className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-brand-600 text-white shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60"
+                >
+                  {isUploadingAvatar ? (
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  ) : (
+                    <svg
+                      className="h-4 w-4"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                  )}
+                </button>
               </div>
 
               <div className="text-center sm:text-left">
@@ -183,7 +274,20 @@ export default function ProfilePage() {
                       {profile.authProvider} Verified
                     </span>
                   )}
+                  {profile?.avatarUrl && (
+                    <button
+                      type="button"
+                      onClick={handleRemoveAvatar}
+                      disabled={isUploadingAvatar}
+                      className="rounded-full border border-border px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-danger hover:text-danger disabled:opacity-60"
+                    >
+                      Remove photo
+                    </button>
+                  )}
                 </div>
+                {avatarError && (
+                  <p className="mt-2 text-xs text-danger">{avatarError}</p>
+                )}
               </div>
             </div>
           </Card>

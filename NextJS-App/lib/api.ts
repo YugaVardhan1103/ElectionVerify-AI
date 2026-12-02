@@ -25,6 +25,7 @@ export function buildApiUrl(endpoint: string): string {
 
   if (
     normalized.startsWith("/auth/") ||
+    normalized.startsWith("/users/profile") ||
     (normalized.startsWith("/claims") &&
       !normalized.startsWith("/claims/upload-evidence")) ||
     normalized.startsWith("/verification/")
@@ -320,7 +321,7 @@ export const userApi = {
     };
   },
 
-  async updateProfile(data: { name: string; email: string }) {
+  async updateProfile(data: { name?: string; email?: string; avatarUrl?: string | null }) {
     const res = await request<{ profile: UserProfile }>("/users/profile", {
       method: "PUT",
       body: JSON.stringify(data),

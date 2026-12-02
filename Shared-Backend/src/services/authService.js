@@ -291,7 +291,7 @@ export class AuthService {
    * @param {object} updates
    * @returns {Promise<object>}
    */
-  async updateProfile(userId, { name, email }) {
+  async updateProfile(userId, { name, email, avatarUrl }) {
     const user = await User.findById(userId);
     if (!user) {
       const error = new Error("User not found.");
@@ -314,6 +314,13 @@ export class AuthService {
         }
         user.email = cleanEmail;
       }
+    }
+
+    if (avatarUrl !== undefined) {
+      user.avatarUrl =
+        typeof avatarUrl === "string" && avatarUrl.trim()
+          ? avatarUrl.trim()
+          : null;
     }
 
     await user.save();

@@ -25,8 +25,12 @@ export async function getProfile(req, res, next) {
  */
 export async function updateProfile(req, res, next) {
   try {
-    const { name, email } = req.body;
-    const updated = await authService.updateProfile(req.user._id, { name, email });
+    const { name, email, avatarUrl } = req.body;
+    const updated = await authService.updateProfile(req.user._id, {
+      name,
+      email,
+      avatarUrl,
+    });
     res.status(200).json({
       success: true,
       message: "Profile updated successfully.",
