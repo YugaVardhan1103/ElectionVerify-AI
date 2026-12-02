@@ -132,13 +132,9 @@ function VerificationHistory() {
         )}
 
         {/* Offline Notice if server is unreachable */}
-        {isOffline ? (
+        {isOffline && (
           <div className="mt-6">
             <OfflineNotice message="Backend server is unreachable. Displaying cached verification records." />
-          </div>
-        ) : (
-          <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
-            <span className="font-semibold">Connected:</span> Connected to Shared-Backend API for historical verification records.
           </div>
         )}
 
