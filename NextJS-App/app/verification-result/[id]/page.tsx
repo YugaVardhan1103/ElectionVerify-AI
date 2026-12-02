@@ -740,7 +740,7 @@ export default function ClaimResultPage() {
                           rel="noreferrer noopener"
                           className="rounded bg-white px-3 py-1.5 text-xs font-bold text-[#1e293b] hover:bg-slate-100 dark:bg-white dark:text-[#1e293b] shadow-sm transition-colors whitespace-nowrap"
                         >
-                          Visit;
+                          Visit
                         </a>
                       </div>
                     </div>
