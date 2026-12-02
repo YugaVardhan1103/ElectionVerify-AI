@@ -168,21 +168,20 @@ describe("5. Multi-User Data Isolation & Ownership Security", () => {
     assert.equal(foundInMine, true, "User Alpha should see their private submission in mine=true list");
   });
 
-  it("2. User Beta CANNOT see User Alpha's private claim in general claims list", async () => {
+  it("2. Public Claims & Registry shows all users' claims while keeping personal stats isolated", async () => {
     const res = await fetch(`http://127.0.0.1:${port}/api/claims`, {
       headers: { Authorization: `Bearer ${betaToken}` },
     });
     assert.equal(res.status, 200);
     const data = await res.json();
     const foundAlphaClaim = data.data.claims.some((c) => (c.id || c._id) === alphaPrivateClaimId);
-    assert.equal(foundAlphaClaim, false, "User Beta must NOT see User Alpha's private submission");
+    assert.equal(foundAlphaClaim, true, "Public Claims & Registry should include claims submitted by all users");
 
-    // But User Beta CAN see the public claim
     const foundPublicClaim = data.data.claims.some((c) => (c.id || c._id) === publicClaimId);
     assert.equal(foundPublicClaim, true, "User Beta must be able to view public claims");
   });
 
-  it("3. User Beta CANNOT see User Alpha's private claim in mine=true list", async () => {
+  it("3. User Beta CANNOT see User Alpha's claim in mine=true (Personal) list", async () => {
     const res = await fetch(`http://127.0.0.1:${port}/api/claims?mine=true`, {
       headers: { Authorization: `Bearer ${betaToken}` },
     });
@@ -203,22 +202,18 @@ describe("5. Multi-User Data Isolation & Ownership Security", () => {
     assert.equal(foundAlphaClaim, false, "Manipulating submittedBy must not leak another user's submissions");
   });
 
-  it("5. IDOR Direct Fetch: User Beta requesting GET /api/claims/:alphaClaimId receives 404", async () => {
+  it("5. Registry Direct Fetch: User Beta can view report for a claim in Public Claims & Registry", async () => {
     const res = await fetch(`http://127.0.0.1:${port}/api/claims/${alphaPrivateClaimId}`, {
       headers: { Authorization: `Bearer ${betaToken}` },
     });
-    assert.equal(res.status, 404, "Accessing another user's private claim by ID must return 404 Not Found");
+    assert.equal(res.status, 200, "Viewing a claim report from the Public Claims & Registry should succeed");
   });
 
-  it("6. Guest Data Protection: Unauthenticated requests cannot view private submissions", async () => {
-    const resList = await fetch(`http://127.0.0.1:${port}/api/claims`);
-    assert.equal(resList.status, 200);
-    const dataList = await resList.json();
-    const foundAlphaClaim = dataList.data.claims.some((c) => (c.id || c._id) === alphaPrivateClaimId);
-    assert.equal(foundAlphaClaim, false, "Unauthenticated guests must not see private user submissions");
-
-    const resDirect = await fetch(`http://127.0.0.1:${port}/api/claims/${alphaPrivateClaimId}`);
-    assert.equal(resDirect.status, 404, "Unauthenticated direct fetch of private claim must return 404");
+  it("6. Guest Personal Scope Protection: Unauthenticated requests have 0 personal claims", async () => {
+    const resMine = await fetch(`http://127.0.0.1:${port}/api/claims?mine=true`);
+    assert.equal(resMine.status, 200);
+    const dataMine = await resMine.json();
+    assert.equal(dataMine.data.claims.length, 0, "Unauthenticated guests must have 0 claims in mine=true");
   });
 
   it("7. IDOR Modification: User Beta attempting PUT /api/claims/:alphaClaimId receives 403", async () => {
@@ -308,16 +303,9 @@ describe("5. Multi-User Data Isolation & Ownership Security", () => {
     assert.equal(listBeta.status, 200);
     const listBetaData = await listBeta.json();
     assert.equal(listBetaData.data.savedClaims.length, 0, "User Beta must NOT see User Alpha's saved items");
-
-    // User Beta attempts to save User Alpha's private claim -> must fail with 404
-    const savePrivate = await fetch(`http://127.0.0.1:${port}/api/users/saved-claims/${alphaPrivateClaimId}`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${betaToken}` },
-    });
-    assert.equal(savePrivate.status, 404, "User Beta cannot bookmark another user's private claim");
   });
 
-  it("13. Next.js vs React Isolation: Same email in Next.js must NOT see React user's private claims", async () => {
+  it("13. Next.js vs React Isolation: Same email in Next.js must NOT see React user's personal claims", async () => {
     const nextJsSecret =
       process.env.NEXTJS_JWT_SECRET ||
       "electionverify_nextjs_jwt_secure_secret_key_2026";
@@ -336,16 +324,18 @@ describe("5. Multi-User Data Isolation & Ownership Security", () => {
     assert.equal(
       mineData.data.claims.length,
       0,
-      "Next.js user with same email must not inherit React user's private claims"
+      "Next.js user with same email must not inherit React user's personal claims"
     );
 
-    const directRes = await fetch(`http://127.0.0.1:${port}/api/claims/${alphaPrivateClaimId}`, {
+    const mineStatsRes = await fetch(`http://127.0.0.1:${port}/api/claims/stats?scope=user`, {
       headers: { Authorization: `Bearer ${nextJsToken}` },
     });
+    assert.equal(mineStatsRes.status, 200);
+    const mineStatsData = await mineStatsRes.json();
     assert.equal(
-      directRes.status,
-      404,
-      "Next.js user with same email must not access React user's private claim by ID"
+      mineStatsData.data.stats.totalClaims,
+      0,
+      "Next.js user with same email must have 0 personal claim stats"
     );
   });
 

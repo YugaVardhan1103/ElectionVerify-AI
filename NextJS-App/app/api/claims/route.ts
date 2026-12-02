@@ -69,12 +69,6 @@ export async function GET(req: NextRequest) {
       if (submittedByParam && isValidObjectId(submittedByParam)) {
         andConditions.push({ submittedBy: submittedByParam });
       }
-    } else if (user) {
-      andConditions.push({
-        OR: [{ isPublic: true }, { submittedBy: user.id }],
-      });
-    } else {
-      andConditions.push({ isPublic: true });
     }
 
     if (andConditions.length > 0) {

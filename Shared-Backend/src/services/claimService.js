@@ -148,22 +148,10 @@ export class ClaimService {
         conditions.push({ submittedBy: queryOptions.submittedBy });
       }
     } else if (currentUser) {
-      // Regular Authenticated User: public registry claims + their own private submissions ONLY
-      // Prevent IDOR: if client attempts ?submittedBy=<other_user_id>, enforce ownership
+      // Public Claims & Registry: all claims across all users
       if (queryOptions.submittedBy && !userIds.some((uid) => uid.toString() === queryOptions.submittedBy)) {
         conditions.push({ submittedBy: { $in: userIds } });
-      } else {
-        conditions.push({
-          $or: [
-            { isPublic: true },
-            { submittedBy: { $in: userIds } },
-          ],
-        });
       }
-    } else {
-      // Unauthenticated Guests: strictly public verified claims ONLY
-      // Safely isolates unowned / private data from exposure
-      conditions.push({ isPublic: true });
     }
 
     if (conditions.length > 0) {
@@ -225,23 +213,6 @@ export class ClaimService {
       if (!claim.verificationReport.imageProofs || claim.verificationReport.imageProofs.length === 0) {
         claim.verificationReport.imageProofs = claim.imageProofs || [];
       }
-    }
-
-    // Multi-user ownership & visibility enforcement
-    const isPublic = claim.isPublic === true;
-    const isPrivileged =
-      currentUser &&
-      (currentUser.role === "admin" || currentUser.role === "reviewer");
-    const isOwner =
-      currentUser &&
-      claim.submittedBy &&
-      (claim.submittedBy.toString() === currentUser._id?.toString() ||
-       claim.submittedBy.toString() === currentUser.id?.toString());
-    const isUnclaimedOrGuest = !claim.submittedBy;
-
-    // Prevent IDOR: private claims are inaccessible to other users / guests
-    if (!isPublic && !isPrivileged && !isOwner && !isUnclaimedOrGuest) {
-      return null; // Controller returns 404 to hide resource existence
     }
 
     return claim;
@@ -440,13 +411,8 @@ export class ClaimService {
       };
     }
 
-    // Platform-wide / Public + Current User's visible metrics (matches getClaims)
-    const publicFilter =
-      currentUser && (currentUser.role === "admin" || currentUser.role === "reviewer")
-        ? {}
-        : currentUser
-        ? { $or: [{ isPublic: true }, { submittedBy: currentUser._id }] }
-        : { isPublic: true };
+    // Platform-wide / Public Claims & Registry metrics: all claims across all users
+    const publicFilter = {};
 
     const [totalClaims, completed, underReview, inVerification, rejected, verdictCounts] =
       await Promise.all([

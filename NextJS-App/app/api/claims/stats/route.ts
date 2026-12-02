@@ -62,13 +62,7 @@ export async function GET(req: NextRequest) {
     if (scope === "user" || scope === "mine") {
       stats = user ? await computeStats({ submittedBy: user.id }) : { ...EMPTY_STATS };
     } else {
-      const publicWhere =
-        user && (user.role === "admin" || user.role === "reviewer")
-          ? {}
-          : user
-          ? { OR: [{ isPublic: true }, { submittedBy: user.id }] }
-          : { isPublic: true };
-      stats = await computeStats(publicWhere);
+      stats = await computeStats({});
     }
 
     const userStats = user ? await computeStats({ submittedBy: user.id }) : null;

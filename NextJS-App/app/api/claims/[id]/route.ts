@@ -7,7 +7,7 @@ import {
 } from "@/lib/claim-server";
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -20,26 +20,12 @@ export async function GET(
       );
     }
 
-    const user = await getAuthenticatedUser(req);
     const claim = await prisma.claim.findUnique({
       where: { id: cleanId },
       include: { verificationReport: true },
     });
 
     if (!claim) {
-      return NextResponse.json(
-        { success: false, error: "Claim not found." },
-        { status: 404 }
-      );
-    }
-
-    const isPublic = claim.isPublic === true;
-    const isPrivileged =
-      Boolean(user && (user.role === "admin" || user.role === "reviewer"));
-    const isOwner = Boolean(user && claim.submittedBy && claim.submittedBy === user.id);
-    const isUnclaimed = !claim.submittedBy;
-
-    if (!isPublic && !isPrivileged && !isOwner && !isUnclaimed) {
       return NextResponse.json(
         { success: false, error: "Claim not found." },
         { status: 404 }
