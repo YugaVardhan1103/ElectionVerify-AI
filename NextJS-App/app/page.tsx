@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { HeroVerificationPreview } from "@/components/HeroVerificationPreview";
-import { ParticleNetwork } from "@/components/ParticleNetwork";
 
 export default function Home() {
   return (
@@ -8,7 +7,6 @@ export default function Home() {
       <main>
         {/* Hero Section */}
         <section className="relative overflow-hidden">
-          <ParticleNetwork />
           <div className="relative z-10 mx-auto max-w-7xl px-6 py-20 lg:py-24">
             <div className="grid items-center gap-12 lg:grid-cols-12">
               <div className="lg:col-span-6">

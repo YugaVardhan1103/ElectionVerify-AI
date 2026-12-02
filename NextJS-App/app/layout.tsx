@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { Navbar } from "@/components/Navbar";
+import { ParticleNetwork } from "@/components/ParticleNetwork";
 
 export const metadata: Metadata = {
   title: "ElectionVerify AI — Evidence-Based Election Verification",
@@ -49,8 +50,9 @@ export default function RootLayout({
         <Script src="https://connect.facebook.net/en_US/sdk.js" strategy="afterInteractive" />
         <ThemeProvider>
           <AuthProvider>
+            <ParticleNetwork />
             <Navbar />
-            <div className="flex-1">{children}</div>
+            <div className="relative z-10 flex-1">{children}</div>
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -45,6 +45,10 @@
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
+  main.bg-background {
+    background-color: transparent;
+  }
+
   button,
   input,
   textarea,

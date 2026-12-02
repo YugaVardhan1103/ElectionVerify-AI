@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ParticleNetwork from "./components/ParticleNetwork";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -17,7 +18,9 @@ import NotFound from "./pages/NotFound";
 function App() {
   return (
     <BrowserRouter>
+      <ParticleNetwork />
       <Navbar />
+      <div className="relative z-10">
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -85,6 +88,7 @@ function App() {
         {/* Fallback 404 Route */}
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </div>
     </BrowserRouter>
   );
 }

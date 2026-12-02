@@ -33,6 +33,10 @@ body {
   min-height: 100vh;
 }
 
+main.bg-background {
+  background-color: transparent;
+}
+
 input,
 textarea,
 select {
