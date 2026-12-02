@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import HeroVerificationPreview from "../components/HeroVerificationPreview";
+import ParticleNetwork from "../components/ParticleNetwork";
 
 function Home() {
   return (
@@ -8,20 +9,24 @@ function Home() {
     <main>
 
       {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-6 py-20 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+      <section className="relative overflow-hidden">
+        <ParticleNetwork />
+        <div className="relative z-10 mx-auto max-w-7xl px-6 py-20 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-6">
 
-          <p className="mb-5 font-semibold tracking-wide text-brand-600">
-            AI-POWERED ELECTION INFORMATION VERIFICATION
-          </p>
+            <p className="mb-5 font-semibold tracking-wide text-brand-600 dark:text-brand-400">
+              AI-POWERED ELECTION INFORMATION VERIFICATION
+            </p>
 
-          <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            Don't just believe it.
-            <span className="block text-brand-600">
-              Verify it.
-            </span>
-          </h1>
+            <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+              <span className="dark:drop-shadow-[0_0_16px_rgba(255,255,255,0.22)]">
+                Don't just believe it.
+              </span>
+              <span className="block text-brand-600 dark:text-brand-400 drop-shadow-[0_0_20px_rgba(59,130,246,0.45)] dark:drop-shadow-[0_0_28px_rgba(59,130,246,0.85)]">
+                Verify it.
+              </span>
+            </h1>
 
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
             Investigate election-related claims with AI-assisted
@@ -54,6 +59,7 @@ function Home() {
           <div className="lg:col-span-6 lg:flex lg:justify-end">
             <HeroVerificationPreview />
           </div>
+        </div>
         </div>
 
       </section>
