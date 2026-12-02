@@ -110,7 +110,7 @@ All endpoints accept and return `application/json`. Authenticated routes require
 - **URL:** `/api/users/profile`
 - **Access:** Authenticated
 
-### 2. Update Personal Details
+### 2. Update Personal Details & Avatar
 - **Method:** `PUT`
 - **URL:** `/api/users/profile`
 - **Access:** Authenticated
@@ -118,9 +118,11 @@ All endpoints accept and return `application/json`. Authenticated routes require
 ```json
 {
   "name": "Jane Smith",
-  "email": "jane.smith@example.com"
+  "email": "jane.smith@example.com",
+  "avatarUrl": "https://res.cloudinary.com/.../avatar.jpg"
 }
 ```
+*(All fields are optional; pass `"avatarUrl": null` to remove the profile picture.)*
 
 ### 3. Update Preferences
 - **Method:** `PUT`
@@ -257,6 +259,13 @@ All endpoints accept and return `application/json`. Authenticated routes require
 ---
 
 ## 🔍 Verification & Review Endpoints (`/api/verification`)
+
+### 0. Stateless AI Claim Analysis
+- **Method:** `POST`
+- **URL:** `/api/verification/analyze`
+- **Access:** Authenticated (`Bearer <token>`)
+- **Request Body:** `{ "claimText": "...", "context": "...", "language": "English" }`
+- **Description:** Runs evidence retrieval and AI verification without persisting to `Shared-Backend`'s MongoDB, returning `{ success: true, data: { analysis } }` so `NextJS-App` can store the resulting report in its own Prisma database (`electionverify_nextjs`).
 
 ### 1. Trigger Verification Pipeline
 - **Method:** `POST`

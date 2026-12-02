@@ -29,34 +29,34 @@ Election-related misinformation, rumor cascades, and manipulated media can disto
 
 ### 1. React SPA (`React-App/`)
 - High-performance, client-rendered single-page application built on Vite and React 19.
-- Dynamic Bearer JWT authentication with automatic 401 token revocation and session restoration.
+- Dynamic Bearer JWT authentication (7-day persistent sessions) with Google & Facebook OAuth, automatic 401 token revocation, and session restoration.
+- Global **Constellation Particle Network** (`ParticleNetwork`) background across all pages, glowing hero typography, and an animated 3-stage **Live Verification Preview** (`HeroVerificationPreview`) on the landing page.
 - Real-time Verification Dashboard with aggregate claim statistics and latest activity.
 - Multilingual claim submission interface with client-side validation and **Image Proof / Evidence Upload** (drag & drop, up to 5 images, max 5 MB each, JPG/PNG/WEBP, previews & removal).
-- Interactive Verification History with keyword search, canonical verdict filtering, and lifecycle status filtering.
-- Deep-dive Verification Result views displaying verdict badges, claim metadata, user-submitted image proofs, supporting/contradicting evidence, and human review audit notes.
-- Dedicated Reviewer Triage Queue displaying image proof count badges and preview thumbnails.
-- Profile and preference manager with language selection and accessible Light/Dark theme toggle.
+- Interactive Verification History with **Public Claims & Registry** (all users + platform counts) vs **My Submissions** (personal account only), keyword search, canonical verdict filtering, and lifecycle status filtering.
+- Deep-dive Verification Result views displaying canonical verdict badges, claim metadata, user-submitted image proofs gallery, supporting/contradicting evidence, domain provenance badges, human review audit trail, and role-gated Reviewer Assessment Console.
+- Interactive **Notification Bell** beside Profile in the navbar tracking verification completions and human review updates.
+- Profile and preference manager with **Cloudinary profile picture upload/removal (`+` icon on avatar)**, language selection, and accessible Light/Dark theme toggle.
 - Resilient offline fallback: seamlessly transitions to demonstration mode if the backend server is unreachable.
 
 ### 2. Next.js Application (`NextJS-App/`)
-- Enterprise-grade hybrid frontend built on Next.js 15 (App Router), TypeScript, and Tailwind CSS.
-- Server-side and client-side rendering with streaming layouts, custom loading skeletons, and accessible route boundaries.
-- Equivalent core workflows matching the React SPA: Auth, Dashboard, Claim Submission with **Image Proof / Evidence Upload**, Verification History, and Profile Settings.
+- Fullstack Next.js 15 (App Router), TypeScript, Tailwind CSS, and **Prisma ORM** application with its own dedicated MongoDB database (`electionverify_nextjs`).
+- Dedicated Next.js API routes for Authentication (`/api/auth/*`), Claims & Stats (`/api/claims`, `/api/claims/[id]`, `/api/claims/stats`), Profile (`/api/users/profile`), and Verification/Review (`/api/verification/claims/[id]/verify`, `/api/verification/claims/[id]/review`).
+- Feature-complete UI parity with the React SPA: global `ParticleNetwork`, animated `HeroVerificationPreview`, interactive `NotificationBell`, Dashboard, Claim Submission with Cloudinary **Image Proof / Evidence Upload**, Public/Personal Verification History, identical Verification Result & Reviewer Console, and Profile avatar `+` upload.
 - Full TypeScript type safety across canonical verdicts, claim statuses, user profiles, image proofs, and evidence structures.
-- Independent environment configuration (`NEXT_PUBLIC_API_URL`).
 
 ### 3. Shared Express.js Backend (`Shared-Backend/`)
 - Modular Node.js / Express.js REST API with comprehensive input validation and centralized error handling.
 - MongoDB persistence with Mongoose ODM, unique indexes, and compound text search indexes.
 - **Secure Cloudinary Evidence Storage**: Authenticated `POST /api/claims/upload-evidence` with magic byte file signature verification, 5MB limit, and batch rollback; `DELETE /api/claims/:id/evidence/:publicId(*)` with strict ownership / reviewer authorization; automatic cascade deletion when claims are deleted.
-- Stateless JWT authentication signed with HMAC-SHA256 and bcrypt password hashing (12 salt rounds).
-- Stateless JWT authentication signed with HMAC-SHA256 and bcrypt password hashing (12 salt rounds).
+- Stateless JWT authentication signed with HMAC-SHA256 and bcrypt password hashing (12 salt rounds), plus isolated Next.js JWT verification.
 - Role-Based Access Control (RBAC) supporting `user`, `reviewer`, and `admin` permissions.
 - Pluggable Multi-Provider AI Architecture:
   - **Google Gemini Provider:** High-throughput semantic analysis and reasoning using Google Gemini.
   - **Tavily Evidence Search:** Multi-source external web search targeting statutory election authorities, gazettes, and fact-checking organizations.
   - **OpenAI Provider:** Structured JSON reasoning alternative.
   - **Unconfigured Provider:** Safe fallback that returns `INSUFFICIENT_EVIDENCE` with an administrative notice when API keys are absent, eliminating crashes and hallucinations.
+- **Stateless AI Verification Endpoint:** `POST /api/verification/analyze` allows Next.js to leverage evidence retrieval and Gemini analysis while persisting reports directly in its own Prisma database (`electionverify_nextjs`).
 - Serverless-Ready Verification Pipeline: Synchronous await with 12s timeout guard ensuring compatibility with Vercel serverless execution constraints.
 - In-flight concurrency deduplication preventing duplicate API executions.
 - Dual-Verdict & Reviewer Audit Trail preserving original AI output while recording human review decisions (`APPROVED`, `REVISED`, `REQUIRES_FURTHER_INVESTIGATION`).
@@ -100,13 +100,13 @@ Election-related misinformation, rumor cascades, and manipulated media can disto
 | Layer | Technologies |
 |---|---|
 | **React SPA** | React 19, Vite, React Router DOM 7, Tailwind CSS v4 |
-| **Next.js App** | Next.js 15, React 19, TypeScript, Tailwind CSS |
-| **Backend API** | Node.js (ESM), Express.js 4, Mongoose ODM |
-| **Database** | MongoDB (Local instance or MongoDB Atlas) |
-| **Authentication** | JSON Web Tokens (JWT), bcryptjs, Secure Client Storage |
+| **Next.js App** | Next.js 15, React 19, TypeScript, Prisma ORM, Tailwind CSS |
+| **Backend API** | Node.js (ESM), Express.js 4, Mongoose ODM, Cloudinary SDK |
+| **Databases** | MongoDB Atlas (`electionverify` for Shared-Backend, `electionverify_nextjs` for Next.js Prisma) |
+| **Authentication** | JSON Web Tokens (JWT), Google & Facebook OAuth, bcryptjs |
 | **Security** | Helmet, CORS origin whitelisting, Express Rate Limit |
-| **AI Integration** | Google Gemini API (`gemini-1.5-flash`), OpenAI API (`gpt-4o-mini`) |
-| **Evidence Retrieval** | Google Custom Search API, Domain Trust Classifier |
+| **AI Integration** | Google Gemini API (`gemini-3.5-flash-lite`), OpenAI API (`gpt-4o-mini`) |
+| **Evidence Retrieval** | Tavily Search API, Domain Trust Classifier |
 | **Testing** | Node.js Native Test Runner (`node --test`), ESLint |
 
 ---

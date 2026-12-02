@@ -44,14 +44,15 @@ Centralized in `src/utils/validators.js`:
 - Unicode-aware name validation (`validateName`, supporting global scripts and combining marks)
 
 ### 6. Interactive Pages & Workflows
-- **Home (`/`)**: Hero, 3-step verification workflow, platform capabilities, and transparency principles.
-- **Login (`/login`) & Signup (`/signup`)**: Clean authentication forms with live validation and demo notices.
-- **Forgot Password (`/forgot-password`)**: Demonstrates simulated recovery without deceptive "email sent" claims.
+- **Home (`/`)**: Global `ParticleNetwork` constellation background, glowing hero title, animated 3-stage `HeroVerificationPreview` card, 3-step verification workflow, platform capabilities, and transparency principles.
+- **Login (`/login`) & Signup (`/signup`)**: Email/password and Google/Facebook OAuth authentication with 7-day persistent JWT sessions.
+- **Forgot Password (`/forgot-password`)**: Recovery flow interface.
 - **Dashboard (`/dashboard`)**: Metric overview cards, quick actions, and recent activity feed.
-- **Submit Claim (`/submit-claim`)**: Multi-field submission supporting international election languages, optional sources, and background context.
-- **Verification History (`/verification-history`)**: Searchable, filterable audit trail of verified claims and pending reviews.
-- **Verification Result (`/verification-result/:id`)**: Detailed verification report displaying verdict badge, claim summary, evidence cards, AI limitations notice, and statutory caveats. Distinctly handles the `UNDER_REVIEW` processing state without fabricating verdicts.
-- **Profile (`/profile`)**: Dynamic initials avatar, personal info editing, simulated password update, notification toggles, language, and theme controls.
+- **Submit Claim (`/submit-claim`)**: Multi-field submission supporting international election languages, optional sources, background context, and **Image Proof / Evidence Upload** (up to 5 images, max 5 MB each, JPG/PNG/WEBP via Cloudinary).
+- **Verification History (`/verification-history`)**: Toggle between **Public Claims & Registry** (all users' claims + platform counts) and **My Submissions** (logged-in account only), with search, status, and verdict filters.
+- **Verification Result (`/verification-result/:id`)**: Detailed verification report displaying canonical verdict badge, claim summary, user-submitted Image Proofs gallery, AI analysis, supporting/contradicting evidence cards, external sources, human review audit trail, and role-gated Reviewer Assessment Console.
+- **Profile (`/profile`)**: Circular avatar with **`+` icon** for Cloudinary profile picture upload/removal, personal info editing, password update, notification toggles, language, and theme controls.
+- **Notification Bell (`Navbar`)**: Interactive dropdown beside Profile displaying real-time verification and review updates with unread badge and mark-all-read persistence.
 - **Not Found (`*`)**: Responsive 404 page with return navigation.
 
 ---

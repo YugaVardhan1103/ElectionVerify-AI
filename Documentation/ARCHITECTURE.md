@@ -24,10 +24,11 @@ ElectionVerify AI is architected according to four core tenets:
 - **Configuration:** Independent environment variables via `.env` / `.env.local` using Vite's `VITE_` prefix (`VITE_API_URL`).
 
 ### 2.2 Next.js Fullstack Application (`NextJS-App/`)
-- **Framework & Tooling:** Next.js 15 (App Router), TypeScript, React 19, Tailwind CSS.
-- **Role:** Enterprise-grade hybrid rendering frontend leveraging Server Components, dynamic streaming, and client components.
+- **Framework & Tooling:** Next.js 15 (App Router), TypeScript, React 19, Prisma ORM, Tailwind CSS.
+- **Role:** Fullstack hybrid application with its own dedicated Prisma MongoDB database (`electionverify_nextjs`) for users, claims, verification reports, and profiles.
+- **Internal API Routes:** `/api/auth/*`, `/api/claims/*`, `/api/users/profile`, and `/api/verification/claims/[id]/*` backed by Prisma, delegating stateless AI analysis (`/api/verification/analyze`) and Cloudinary uploads (`/api/claims/upload-evidence`) to `Shared-Backend`.
 - **State Management:** React Context API (`AuthContext`, `ThemeContext`) with TypeScript-typed client services in `lib/api.ts`.
-- **Configuration:** Independent environment variables via `.env` / `.env.local` using Next.js public prefix (`NEXT_PUBLIC_API_URL`).
+- **Configuration:** `DATABASE_URL` (Prisma MongoDB), `API_URL` (Shared-Backend URL), and OAuth client IDs.
 
 ### 2.3 Shared Express.js Backend (`Shared-Backend/`)
 - **Runtime & Framework:** Node.js (ES modules), Express.js 4.

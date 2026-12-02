@@ -22,20 +22,22 @@ Enforces the platform's official verification outcomes defined in `constants/ver
 
 Claim processing lifecycle states (`UNDER_REVIEW`, `IN_VERIFICATION`, `COMPLETED`, `REJECTED`) are strictly separated from verdicts.
 
-### 3. Shared-Backend REST API Integration
-- Connects directly to the `Shared-Backend` REST API via environment variable `API_URL` (or legacy `NEXT_PUBLIC_API_URL`, defaults to `http://localhost:5000/api`).
+### 3. Dedicated Prisma Database & Shared-Backend Integration
+- **Prisma MongoDB (`electionverify_nextjs`)**: Users, authentication (`/api/auth/*`), claims (`/api/claims`, `/api/claims/[id]`, `/api/claims/stats`), user profiles (`/api/users/profile`), and verification reports/reviews (`/api/verification/claims/[id]/*`) are persisted directly via Prisma.
+- **Stateless AI & Cloudinary Delegation**: Uses `Shared-Backend` (`API_URL`, defaults to `http://localhost:5000/api`) for Cloudinary image uploads (`/claims/upload-evidence`) and stateless AI verification analysis (`/verification/analyze`).
 - **Resilient Fallback Handling**: If the backend service is offline or unreachable, the client handles errors gracefully with session persistence.
 - **Zero Hallucination Guarantee**: The client never fabricates artificial evidence, synthetic citations, or fake confidence percentages.
 
 ### 4. Comprehensive Page Workflows
-- **Home (`/`)**: Hero section, 3-step verification explanation, platform principles, and accessible footer.
-- **Login (`/login`) & Signup (`/signup`)**: Clean authentication flows with live client validation (`validators.ts`) and API token management.
+- **Home (`/`)**: Global `ParticleNetwork` background, glowing hero title, animated 3-stage `HeroVerificationPreview` card, 3-step verification explanation, and platform principles.
+- **Login (`/login`) & Signup (`/signup`)**: Email/password and Google/Facebook OAuth flows with live client validation (`validators.ts`) and 7-day persistent JWT sessions.
 - **Forgot Password (`/forgot-password`)**: Recovery interface with transparent notices regarding email delivery.
 - **Dashboard (`/dashboard`)**: Metric overview cards, quick submission action, and recent activity log.
-- **Submit Claim (`/submit-claim`)**: Multi-field submission supporting international election languages, optional source URLs, and context notes.
-- **Verification History (`/verification-history`)**: Search bar, status dropdown, verdict dropdown, and pagination.
-- **Verification Result (`/verification-result/[id]`)**: Full report layout displaying verdict badge, claim summary, supporting/contradicting evidence cards, human review notes, and statutory caveats. Distinctly handles `UNDER_REVIEW` states.
-- **Profile (`/profile`)**: Dynamic initials avatar, personal details editing, simulated password update, notification toggles, and theme controls.
+- **Submit Claim (`/submit-claim`)**: Multi-field submission supporting international election languages, optional source URLs, context notes, and **Image Proof / Evidence Upload** (up to 5 images, max 5 MB each, JPG/PNG/WEBP via Cloudinary).
+- **Verification History (`/verification-history`)**: Toggle between **Public Claims & Registry** (all users' claims + platform counts) and **My Submissions** (logged-in account only), with search, status, and verdict filters.
+- **Verification Result (`/verification-result/[id]`)**: Full report matching React parity—canonical verdict banner, claim details, user-submitted Image Proofs gallery, AI analysis, supporting/contradicting evidence, external sources with domain badges, human review audit trail, and role-gated Reviewer Assessment Console.
+- **Profile (`/profile`)**: Circular avatar with **`+` icon** for Cloudinary profile picture upload/removal, personal details editing, password update, notification toggles, and theme controls.
+- **Notification Bell (`Navbar`)**: Interactive dropdown beside Profile displaying real-time verification and review updates with unread badge and mark-all-read persistence.
 
 ### 5. Dual-Mode Theme System
 - Supports **Light**, **Dark**, and **System** visual themes.
