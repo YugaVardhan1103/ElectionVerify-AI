@@ -34,11 +34,9 @@ export function ThemeProvider({ children }) {
     const handleChange = (e) => {
       setSystemIsDark(e.matches);
     };
-
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
-
   // Compute resolved active theme ("Light" or "Dark")
   // System theme dynamically reflects the OS preference
   const resolvedTheme = useMemo(() => {
