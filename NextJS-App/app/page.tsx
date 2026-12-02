@@ -53,7 +53,7 @@ export default function Home() {
         {/* How It Works Section */}
         <section
           id="how-it-works"
-          className="border-t border-border bg-surface px-6 py-20"
+          className="border-t border-border bg-surface/45 backdrop-blur-[1px] px-6 py-20"
         >
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-2xl text-center">
@@ -109,7 +109,7 @@ export default function Home() {
         </section>
 
         {/* Trust & Transparency Section */}
-        <section className="bg-background px-6 py-20">
+        <section className="px-6 py-20">
           <div className="mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2">
             <div>
               <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">
