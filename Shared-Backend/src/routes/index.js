@@ -4,6 +4,7 @@ import userRoutes from "./userRoutes.js";
 import claimRoutes from "./claimRoutes.js";
 import verificationRoutes from "./verificationRoutes.js";
 import advisoryRoutes from "./advisoryRoutes.js";
+import translateRoutes from "./translateRoutes.js";
 import { VERDICTS, CLAIM_STATUS } from "../config/constants.js";
 
 const router = Router();
@@ -35,5 +36,6 @@ router.use("/users", userRoutes);
 router.use("/claims", claimRoutes);
 router.use("/verification", verificationRoutes);
 router.use("/advisories", advisoryRoutes);
+router.use("/translate", translateRoutes);
 
 export default router;

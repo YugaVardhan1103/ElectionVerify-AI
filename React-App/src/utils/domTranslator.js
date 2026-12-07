@@ -281,18 +281,178 @@ export const PHRASE_MAP = {
   },
 };
 
+import { buildApiUrl } from "../services/api.js";
+
+const LANG_CODE_MAP = {
+  Hindi: "hi",
+  Telugu: "te",
+  Tamil: "ta",
+  Kannada: "kn",
+  Malayalam: "ml",
+};
+
+const SKIP_EXACT = new Set([
+  "ElectionVerify AI",
+  "EN",
+  "HI",
+  "TE",
+  "TA",
+  "KN",
+  "ML",
+  "English",
+  "हिन्दी",
+  "తెలుగు",
+  "தமிழ்",
+  "ಕನ್ನಡ",
+  "മലയാളം",
+]);
+
 const originalTextMap = new WeakMap();
 const lastTranslatedMap = new WeakMap();
+const originalPlaceholderMap = new WeakMap();
+const lastTranslatedPlaceholderMap = new WeakMap();
+
+const memoryCache = {};
+const inFlightByLang = {};
+let activeLanguage = "English";
+
+function getCacheForLang(language) {
+  if (memoryCache[language]) return memoryCache[language];
+  if (typeof window === "undefined") {
+    memoryCache[language] = {};
+    return memoryCache[language];
+  }
+  try {
+    const raw = localStorage.getItem(`ev_dom_tr_${language}`);
+    memoryCache[language] = raw ? JSON.parse(raw) : {};
+  } catch {
+    memoryCache[language] = {};
+  }
+  return memoryCache[language];
+}
+
+function saveCacheForLang(language, cache) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(`ev_dom_tr_${language}`, JSON.stringify(cache));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function shouldSkipText(trimmed) {
+  if (!trimmed || trimmed.length > 800) return true;
+  if (SKIP_EXACT.has(trimmed)) return true;
+  // Skip pure numbers, punctuation, symbols, URLs, emails
+  if (/^[\d\s.,:%+\-–—•·→←/|()[\]{}!?@#&*]+$/.test(trimmed)) return true;
+  if (/^https?:\/\//i.test(trimmed)) return true;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return true;
+  if (!/[A-Za-z]/.test(trimmed)) return true;
+  return false;
+}
+
+async function fetchTranslations(language, texts) {
+  const targetCode = LANG_CODE_MAP[language];
+  if (!targetCode || texts.length === 0) return {};
+
+  try {
+    const res = await fetch(buildApiUrl("/translate"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ targetLanguage: language, texts }),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.success && json?.data?.translations) {
+        return json.data.translations;
+      }
+    }
+  } catch {
+    // Fallback to direct provider below
+  }
+
+  try {
+    const normalized = texts.map((t) => t.replace(/\s+/g, " ").trim());
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
+      targetCode
+    )}&dt=t&q=${encodeURIComponent(normalized.join("\n"))}`;
+    const res = await fetch(url);
+    if (!res.ok) return {};
+    const data = await res.json();
+    const joined = Array.isArray(data?.[0])
+      ? data[0].map((part) => part?.[0] || "").join("")
+      : "";
+    const lines = joined.split("\n");
+    if (lines.length === normalized.length) {
+      const out = {};
+      texts.forEach((orig, idx) => {
+        out[orig] = lines[idx]?.trim() || orig;
+      });
+      return out;
+    }
+  } catch {
+    // Ignore network failures
+  }
+
+  return {};
+}
+
+function scheduleRemoteTranslations(language, missingTexts) {
+  if (!missingTexts.length || !LANG_CODE_MAP[language]) return;
+  if (!inFlightByLang[language]) inFlightByLang[language] = new Set();
+  const inFlight = inFlightByLang[language];
+
+  const toFetch = missingTexts.filter((txt) => !inFlight.has(txt));
+  if (toFetch.length === 0) return;
+
+  toFetch.forEach((txt) => inFlight.add(txt));
+
+  (async () => {
+    try {
+      const cache = getCacheForLang(language);
+      for (let i = 0; i < toFetch.length; i += 40) {
+        if (activeLanguage !== language) break;
+        const batch = toFetch.slice(i, i + 40);
+        const result = await fetchTranslations(language, batch);
+        let updated = false;
+        Object.entries(result).forEach(([k, v]) => {
+          if (v && typeof v === "string") {
+            cache[k] = v;
+            updated = true;
+          }
+        });
+        if (updated) {
+          saveCacheForLang(language, cache);
+          if (activeLanguage === language) {
+            applyDomTranslations(language);
+          }
+        }
+      }
+    } finally {
+      toFetch.forEach((txt) => inFlight.delete(txt));
+    }
+  })();
+}
 
 export function applyDomTranslations(language) {
+  activeLanguage = language;
   if (typeof document === "undefined" || !document.body) return;
   const dict = PHRASE_MAP[language] || null;
+  const cache = language !== "English" ? getCacheForLang(language) : null;
+  const missingSet = new Set();
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
-    const parentTag = node.parentElement?.tagName;
-    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "CODE") {
+    const parentEl = node.parentElement;
+    const parentTag = parentEl?.tagName;
+    if (
+      parentTag === "SCRIPT" ||
+      parentTag === "STYLE" ||
+      parentTag === "CODE" ||
+      parentTag === "TEXTAREA" ||
+      parentEl?.closest?.("[data-no-translate='true']")
+    ) {
       continue;
     }
 
@@ -321,7 +481,10 @@ export function applyDomTranslations(language) {
       continue;
     }
 
-    const translated = dict[trimmed];
+    if (shouldSkipText(trimmed)) continue;
+
+    const normalizedKey = trimmed.replace(/\s+/g, " ");
+    const translated = dict[trimmed] || cache?.[trimmed] || cache?.[normalizedKey];
     if (translated) {
       const leading = original.slice(0, original.indexOf(trimmed));
       const trailing = original.slice(original.indexOf(trimmed) + trimmed.length);
@@ -330,6 +493,50 @@ export function applyDomTranslations(language) {
         node.nodeValue = nextVal;
       }
       lastTranslatedMap.set(node, nextVal);
+    } else {
+      missingSet.add(normalizedKey);
     }
+  }
+
+  // Also translate input/textarea placeholder attributes
+  const fields = document.querySelectorAll("input[placeholder], textarea[placeholder]");
+  fields.forEach((el) => {
+    const currentPh = el.getAttribute("placeholder") || "";
+    const lastPh = lastTranslatedPlaceholderMap.get(el);
+    if (!originalPlaceholderMap.has(el) || (lastPh !== undefined && currentPh !== lastPh)) {
+      originalPlaceholderMap.set(el, currentPh);
+      lastTranslatedPlaceholderMap.delete(el);
+    } else if (lastPh === undefined && (!dict || language === "English")) {
+      originalPlaceholderMap.set(el, currentPh);
+    }
+
+    const originalPh = originalPlaceholderMap.get(el) || "";
+    const trimmedPh = originalPh.trim();
+    if (!trimmedPh) return;
+
+    if (!dict || language === "English") {
+      if (lastTranslatedPlaceholderMap.has(el)) {
+        if (currentPh !== originalPh) {
+          el.setAttribute("placeholder", originalPh);
+        }
+        lastTranslatedPlaceholderMap.delete(el);
+      }
+      return;
+    }
+
+    if (shouldSkipText(trimmedPh)) return;
+    const translatedPh = dict[trimmedPh] || cache?.[trimmedPh];
+    if (translatedPh) {
+      if (currentPh !== translatedPh) {
+        el.setAttribute("placeholder", translatedPh);
+      }
+      lastTranslatedPlaceholderMap.set(el, translatedPh);
+    } else {
+      missingSet.add(trimmedPh);
+    }
+  });
+
+  if (language !== "English" && missingSet.size > 0) {
+    scheduleRemoteTranslations(language, Array.from(missingSet));
   }
 }
