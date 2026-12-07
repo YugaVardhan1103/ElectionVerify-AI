@@ -69,6 +69,25 @@ function Navbar() {
                 {t("nav.signup")}
               </NavLink>
             </>
+          ) : user?.role === "admin" ? (
+            <>
+              <NavLink to="/reviewer-queue" className={getLinkClass}>
+                {t("nav.reviewQueue")}
+              </NavLink>
+              <NavLink to="/profile" className={getLinkClass}>
+                {t("nav.profile")}
+              </NavLink>
+              <NavLink to="/admin" className={getLinkClass}>
+                {t("nav.admin")}
+              </NavLink>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded px-2 py-1 text-sm font-medium text-text-secondary transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                {t("nav.logout")}
+              </button>
+            </>
           ) : (
             <>
               <NavLink to="/dashboard" className={getLinkClass}>
@@ -84,14 +103,9 @@ function Navbar() {
                 {t("nav.profile")}
               </NavLink>
               <NotificationBell />
-              {(user?.role === "reviewer" || user?.role === "admin") && (
+              {user?.role === "reviewer" && (
                 <NavLink to="/reviewer-queue" className={getLinkClass}>
                   {t("nav.reviewQueue")}
-                </NavLink>
-              )}
-              {user?.role === "admin" && (
-                <NavLink to="/admin" className={getLinkClass}>
-                  {t("nav.admin")}
                 </NavLink>
               )}
               {user?.avatarUrl ? (
@@ -120,7 +134,7 @@ function Navbar() {
             </>
           )}
 
-          <LanguageSwitcher />
+          {user?.role !== "admin" && <LanguageSwitcher />}
 
           {/* Theme Toggle Button (Desktop) */}
           <button
@@ -147,6 +161,37 @@ function Navbar() {
                   d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
+            ) : user?.role === "admin" ? (
+              <>
+                <NavLink
+                  to="/reviewer-queue"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Review Queue
+                </NavLink>
+                <NavLink
+                  to="/profile"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Profile
+                </NavLink>
+                <NavLink
+                  to="/admin"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Admin
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded px-2 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Logout
+                </button>
+              </>
             ) : (
               // Moon icon for Light -> Dark
               <svg
@@ -170,8 +215,8 @@ function Navbar() {
 
         {/* Mobile Controls: Notification Bell, Language Switcher, Theme Toggle & Hamburger Button */}
         <div className="flex items-center gap-2 sm:hidden">
-          {isAuthenticated && <NotificationBell />}
-          <LanguageSwitcher />
+          {isAuthenticated && user?.role !== "admin" && <NotificationBell />}
+          {user?.role !== "admin" && <LanguageSwitcher />}
           {/* Theme Toggle Button (Mobile) */}
           <button
             type="button"
@@ -195,6 +240,37 @@ function Navbar() {
                   d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
+            ) : user?.role === "admin" ? (
+              <>
+                <NavLink
+                  to="/reviewer-queue"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Review Queue
+                </NavLink>
+                <NavLink
+                  to="/profile"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Profile
+                </NavLink>
+                <NavLink
+                  to="/admin"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Admin
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded px-2 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Logout
+                </button>
+              </>
             ) : (
               <svg
                 className="h-4 w-4 text-slate-600 dark:text-slate-300"
@@ -239,6 +315,37 @@ function Navbar() {
                   d="M6 18L18 6M6 6l12 12"
                 />
               </svg>
+            ) : user?.role === "admin" ? (
+              <>
+                <NavLink
+                  to="/reviewer-queue"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Review Queue
+                </NavLink>
+                <NavLink
+                  to="/profile"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Profile
+                </NavLink>
+                <NavLink
+                  to="/admin"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Admin
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded px-2 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Logout
+                </button>
+              </>
             ) : (
               <svg
                 className="h-5 w-5"
@@ -291,6 +398,37 @@ function Navbar() {
                 >
                   Sign Up
                 </NavLink>
+              </>
+            ) : user?.role === "admin" ? (
+              <>
+                <NavLink
+                  to="/reviewer-queue"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Review Queue
+                </NavLink>
+                <NavLink
+                  to="/profile"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Profile
+                </NavLink>
+                <NavLink
+                  to="/admin"
+                  onClick={closeMobileMenu}
+                  className={getLinkClass}
+                >
+                  Admin
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded px-2 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Logout
+                </button>
               </>
             ) : (
               <>
