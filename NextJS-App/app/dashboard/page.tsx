@@ -81,7 +81,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <p className="text-xs font-medium text-text-secondary">
-                  Total Claims Tracked
+                  {t("dashboard.totalClaims")}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-text-primary">
                   {stats.totalClaims}
@@ -93,7 +93,7 @@ export default function DashboardPage() {
 
               <Card>
                 <p className="text-xs font-medium text-text-secondary">
-                  Supported by Evidence
+                  {t("dashboard.supported")}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
                   {stats.byVerdict?.SUPPORTED ?? 0}
@@ -105,7 +105,7 @@ export default function DashboardPage() {
 
               <Card>
                 <p className="text-xs font-medium text-text-secondary">
-                  Contradicted by Evidence
+                  {t("dashboard.contradicted")}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-rose-600 dark:text-rose-400">
                   {stats.byVerdict?.CONTRADICTED ?? 0}
@@ -117,7 +117,7 @@ export default function DashboardPage() {
 
               <Card>
                 <p className="text-xs font-medium text-text-secondary">
-                  Under Review
+                  {t("dashboard.underReview")}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-amber-600 dark:text-amber-400">
                   {stats.underReview}
@@ -133,7 +133,7 @@ export default function DashboardPage() {
           <div className="mt-8 card flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-lg font-bold text-text-primary">
-                Verify an Election Claim
+                {t("dashboard.verifyBannerTitle")}
               </h2>
               <p className="mt-1 text-xs text-text-secondary">
                 Have you encountered a questionable voting date, procedure, or registration rumor?
@@ -143,7 +143,7 @@ export default function DashboardPage() {
               onClick={() => router.push("/submit-claim")}
               className="whitespace-nowrap"
             >
-              + Submit a Claim
+              {t("dashboard.verifyBannerBtn")}
             </Button>
           </div>
 
@@ -152,7 +152,7 @@ export default function DashboardPage() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-text-primary">
-                  Recent Claim Submissions
+                  {t("dashboard.recentClaims")}
                 </h2>
                 <p className="text-xs text-text-secondary">
                   Latest election statements submitted for investigation.
@@ -163,7 +163,7 @@ export default function DashboardPage() {
                 href="/verification-history"
                 className="text-xs font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
               >
-                View Complete History &rarr;
+                {t("dashboard.viewAll")} &rarr;
               </Link>
             </div>
 

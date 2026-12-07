@@ -71,16 +71,15 @@ function Home() {
 
           <div className="mx-auto max-w-2xl text-center">
             <p className="font-semibold text-brand-600">
-              SIMPLE AND TRANSPARENT
+              {t("home.worksEyebrow")}
             </p>
 
             <h2 className="mt-3 text-3xl font-bold">
-              How ElectionVerify AI Works
+              {t("home.worksTitle")}
             </h2>
 
             <p className="mt-4 text-text-secondary">
-              From a questionable claim to an evidence-based
-              understanding in three simple steps.
+              {t("home.worksSubtitle")}
             </p>
           </div>
 

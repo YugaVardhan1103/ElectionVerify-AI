@@ -60,13 +60,13 @@ export default function Home() {
           <div className="mx-auto max-w-7xl">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">
-                SIMPLE AND TRANSPARENT
+                {t("home.worksEyebrow")}
               </p>
               <h2 className="mt-2 text-3xl font-bold text-text-primary">
-                How ElectionVerify AI Works
+                {t("home.worksTitle")}
               </h2>
               <p className="mt-3 text-text-secondary">
-                From a circulating claim to an evidence-grounded understanding in three clear steps.
+                {t("home.worksSubtitle")}
               </p>
             </div>
 

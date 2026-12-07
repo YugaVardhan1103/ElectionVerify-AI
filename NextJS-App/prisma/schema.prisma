@@ -150,3 +150,19 @@ type ImageProof {
   uploadedBy   String?   @db.ObjectId
   createdAt    DateTime? @default(now())
 }
+
+// ------------------------------------------------------------------------------
+// Admin Broadcast Advisories & Notifications
+// ------------------------------------------------------------------------------
+model Advisory {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  message       String
+  severity      String   @default("info")
+  createdBy     String?  @db.ObjectId
+  createdByName String   @default("Platform Administrator")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("advisories")
+}

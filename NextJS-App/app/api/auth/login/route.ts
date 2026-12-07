@@ -128,6 +128,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (user.accountStatus === "Suspended") {
+      return NextResponse.json(
+        { success: false, error: "Account has been suspended. Please contact an administrator." },
+        { status: 403 }
+      );
+    }
+
     if (adminOnly && user.role !== "admin") {
       return NextResponse.json(
         { success: false, error: "Access denied. Administrator privileges required." },

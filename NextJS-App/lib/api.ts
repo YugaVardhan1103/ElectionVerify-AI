@@ -28,7 +28,8 @@ export function buildApiUrl(endpoint: string): string {
     normalized === "/users" ||
     normalized.startsWith("/users?") ||
     normalized.startsWith("/users/profile") ||
-    /^\/users\/[^/]+\/role/.test(normalized) ||
+    /^\/users\/[0-9a-fA-F]{24}(\/(role|status))?$/.test(normalized) ||
+    normalized.startsWith("/advisories") ||
     (normalized.startsWith("/claims") &&
       !normalized.startsWith("/claims/upload-evidence")) ||
     normalized.startsWith("/verification/")
@@ -759,7 +760,7 @@ export const claimsApi = {
   },
 };
 
-/* ================= ADMIN API ================= */
+/* ================= ADMIN & ADVISORIES API ================= */
 export const adminApi = {
   async listUsers(page = 1, limit = 50) {
     return request<{ users: UserProfile[]; pagination: any }>(
@@ -771,6 +772,36 @@ export const adminApi = {
     return request<{ user: UserProfile }>(`/users/${userId}/role`, {
       method: "PATCH",
       body: JSON.stringify({ role }),
+    });
+  },
+
+  async updateUserStatus(userId: string, accountStatus: "Active" | "Suspended") {
+    return request<{ user: UserProfile }>(`/users/${userId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ accountStatus }),
+    });
+  },
+
+  async deleteUser(userId: string) {
+    return request<{ message: string }>(`/users/${userId}`, {
+      method: "DELETE",
+    });
+  },
+
+  async listAdvisories() {
+    return request<{ advisories: any[] }>("/advisories");
+  },
+
+  async createAdvisory(payload: { title: string; message: string; severity?: string }) {
+    return request<{ advisory: any }>("/advisories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async deleteAdvisory(id: string) {
+    return request<{ message: string }>(`/advisories/${id}`, {
+      method: "DELETE",
     });
   },
 };

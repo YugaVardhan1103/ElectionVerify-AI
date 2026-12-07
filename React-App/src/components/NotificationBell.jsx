@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { getClaims } from "../services/claimService.js";
+import { listAdvisories } from "../services/adminService.js";
 import { getVerdictById } from "../constants/verdicts.js";
 import { useAuth } from "../context/useAuth.js";
 
@@ -42,8 +43,24 @@ function formatRelativeTime(isoString) {
   return new Date(time).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-function buildNotifications(claims) {
-  return (claims || []).map((claim) => {
+function buildAdvisoryNotifications(advisories) {
+  return (advisories || []).map((adv) => {
+    const advId = adv.id || adv._id;
+    const severity = adv.severity || "info";
+    return {
+      id: `advisory-${advId}`,
+      isAdvisory: true,
+      severity,
+      type: severity === "urgent" ? "urgent" : severity === "warning" ? "pending" : "review",
+      title: `Official Advisory: ${adv.title}`,
+      message: adv.message,
+      timestamp: adv.createdAt,
+    };
+  });
+}
+
+function buildNotifications(claims, advisories = []) {
+  const claimItems = (claims || []).map((claim) => {
     const claimId = claim.id || claim._id;
     const isReviewed = claim.verificationReport?.humanReview?.isReviewed;
     const verdict = claim.verdictId ? getVerdictById(claim.verdictId) : null;
@@ -79,6 +96,13 @@ function buildNotifications(claims) {
       timestamp,
     };
   });
+
+  const advisoryItems = buildAdvisoryNotifications(advisories);
+  return [...advisoryItems, ...claimItems].sort((a, b) => {
+    const ta = Date.parse(a.timestamp || "") || 0;
+    const tb = Date.parse(b.timestamp || "") || 0;
+    return tb - ta;
+  });
 }
 
 function NotificationBell() {
@@ -100,8 +124,12 @@ function NotificationBell() {
     if (!isAuthenticated) return;
     setIsLoading(true);
     try {
-      const res = await getClaims({ mine: true, limit: 8 });
-      const items = buildNotifications(res.claims || []);
+      const [res, advRes] = await Promise.all([
+        getClaims({ mine: true, limit: 8 }),
+        listAdvisories(8).catch(() => ({ success: false, data: { advisories: [] } })),
+      ]);
+      const advisories = advRes?.success ? advRes.data?.advisories || [] : [];
+      const items = buildNotifications(res.claims || [], advisories);
       setNotifications(items);
     } catch {
       // Fail silently in navbar
@@ -159,10 +187,13 @@ function NotificationBell() {
       saveStoredReadIds(userId, updated);
     }
     setIsOpen(false);
-    navigate(`/verification-result/${item.claimId}`);
+    if (!item.isAdvisory && item.claimId) {
+      navigate(`/verification-result/${item.claimId}`);
+    }
   };
 
   const getDotClass = (type) => {
+    if (type === "urgent") return "bg-rose-500";
     if (type === "completed") return "bg-emerald-500";
     if (type === "review") return "bg-brand-500";
     return "bg-amber-500";

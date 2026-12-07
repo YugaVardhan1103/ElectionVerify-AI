@@ -18,7 +18,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { logout } = useAuth();
-  const { setLanguage } = useLanguage();
+  const { t, setLanguage } = useLanguage();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -200,10 +200,10 @@ export default function ProfilePage() {
         <div className="mx-auto max-w-4xl space-y-8">
           <div>
             <h1 className="text-3xl font-bold text-text-primary">
-              Account &amp; Preferences
+              {t("profile.title")}
             </h1>
             <p className="mt-2 text-sm text-text-secondary">
-              Manage your personal information, notification settings, and visual theme display.
+              {t("profile.subtitle")}
             </p>
           </div>
 

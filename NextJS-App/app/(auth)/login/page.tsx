@@ -362,7 +362,14 @@ export default function LoginPage() {
     setIsLoading(false);
 
     if (res.success) {
-      router.push("/dashboard");
+      const storedRaw =
+        typeof window !== "undefined" ? localStorage.getItem("electionverify_user") : null;
+      const parsed = storedRaw ? JSON.parse(storedRaw) : null;
+      if (parsed?.role === "admin") {
+        router.push("/admin");
+      } else {
+        router.push("/dashboard");
+      }
     } else {
       setGeneralError(res.error || "Login attempt failed.");
     }

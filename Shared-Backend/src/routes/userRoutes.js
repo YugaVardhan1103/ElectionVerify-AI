@@ -6,6 +6,8 @@ import {
   updatePassword,
   listUsers,
   updateUserRole,
+  updateUserStatus,
+  deleteUser,
   getSavedClaims,
   saveClaim,
   removeSavedClaim,
@@ -29,5 +31,7 @@ router.delete("/saved-claims/:claimId", requireAuth, removeSavedClaim);
 // Administrative user operations
 router.get("/", requireAuth, requireRole(USER_ROLES.ADMIN), listUsers);
 router.patch("/:id/role", requireAuth, requireRole(USER_ROLES.ADMIN), updateUserRole);
+router.patch("/:id/status", requireAuth, requireRole(USER_ROLES.ADMIN), updateUserStatus);
+router.delete("/:id", requireAuth, requireRole(USER_ROLES.ADMIN), deleteUser);
 
 export default router;

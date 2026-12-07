@@ -11,10 +11,12 @@ import OfflineNotice from "@/components/OfflineNotice";
 import { VERDICT_LIST } from "@/constants/verdicts";
 import { claimsApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { ClaimItem, ClaimStats } from "@/types";
 
 export default function VerificationHistoryPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [selectedVerdict, setSelectedVerdict] = useState("ALL");
@@ -88,10 +90,10 @@ export default function VerificationHistoryPage() {
       <main className="min-h-screen bg-background px-6 py-10">
         <div className="mx-auto max-w-7xl">
           <h1 className="text-3xl font-bold text-text-primary">
-            Verification History
+            {t("history.title")}
           </h1>
           <p className="mt-2 text-sm text-text-secondary">
-            Inspect previous election claim submissions, check review statuses, and review findings.
+            {t("history.subtitle")}
           </p>
 
           {user && (
@@ -105,7 +107,7 @@ export default function VerificationHistoryPage() {
                     : "border border-border bg-surface text-text-secondary hover:text-text-primary"
                 }`}
               >
-                Public Claims & Registry
+                {t("history.publicTab")}
               </button>
               <button
                 type="button"
@@ -116,7 +118,7 @@ export default function VerificationHistoryPage() {
                     : "border border-border bg-surface text-text-secondary hover:text-text-primary"
                 }`}
               >
-                My Submissions
+                {t("history.mineTab")}
               </button>
             </div>
           )}
@@ -132,7 +134,7 @@ export default function VerificationHistoryPage() {
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
               <Card>
                 <p className="text-xs font-medium text-text-secondary">
-                  Total Tracked Claims
+                  {t("history.totalTracked")}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-text-primary">
                   {stats.totalClaims}
@@ -144,7 +146,7 @@ export default function VerificationHistoryPage() {
 
               <Card>
                 <p className="text-xs font-medium text-text-secondary">
-                  Completed Verifications
+                  {t("history.completedReports")}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
                   {stats.completedVerifications}
@@ -156,7 +158,7 @@ export default function VerificationHistoryPage() {
 
               <Card>
                 <p className="text-xs font-medium text-text-secondary">
-                  Under Review
+                  {t("history.underReview")}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-amber-600 dark:text-amber-400">
                   {stats.underReview}

@@ -2,15 +2,16 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { claimsApi } from "@/lib/api";
+import { claimsApi, adminApi } from "@/lib/api";
 import { getVerdictById } from "@/constants/verdicts";
 import { useAuth } from "@/context/AuthContext";
 import { ClaimItem } from "@/types";
 
 interface NotificationItem {
   id: string;
-  claimId: string;
-  type: "completed" | "review" | "pending";
+  claimId?: string;
+  isAdvisory?: boolean;
+  type: "completed" | "review" | "pending" | "urgent";
   title: string;
   message: string;
   timestamp: string;
@@ -54,8 +55,30 @@ function formatRelativeTime(isoString?: string) {
   return new Date(time).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-function buildNotifications(claims: ClaimItem[]): NotificationItem[] {
-  return (claims || []).map((claim) => {
+interface AdvisoryPayload {
+  id: string;
+  title: string;
+  message: string;
+  severity?: "info" | "warning" | "urgent";
+  createdAt?: string;
+}
+
+function buildAdvisoryNotifications(advisories: AdvisoryPayload[]): NotificationItem[] {
+  return (advisories || []).map((adv) => {
+    const severity = adv.severity || "info";
+    return {
+      id: `advisory-${adv.id}`,
+      isAdvisory: true,
+      type: severity === "urgent" ? "urgent" : severity === "warning" ? "pending" : "review",
+      title: `Official Advisory: ${adv.title}`,
+      message: adv.message,
+      timestamp: adv.createdAt || new Date().toISOString(),
+    };
+  });
+}
+
+function buildNotifications(claims: ClaimItem[], advisories: AdvisoryPayload[] = []): NotificationItem[] {
+  const claimItems: NotificationItem[] = (claims || []).map((claim) => {
     const claimId = claim.id || claim._id || "";
     const isReviewed = claim.verificationReport?.humanReview?.isReviewed;
     const verdict = claim.verdictId ? getVerdictById(claim.verdictId) : null;
@@ -88,6 +111,13 @@ function buildNotifications(claims: ClaimItem[]): NotificationItem[] {
       timestamp,
     };
   });
+
+  const advisoryItems = buildAdvisoryNotifications(advisories);
+  return [...advisoryItems, ...claimItems].sort((a, b) => {
+    const ta = Date.parse(a.timestamp || "") || 0;
+    const tb = Date.parse(b.timestamp || "") || 0;
+    return tb - ta;
+  });
 }
 
 export function NotificationBell() {
@@ -109,8 +139,12 @@ export function NotificationBell() {
     if (!isAuthenticated) return;
     setIsLoading(true);
     try {
-      const res = await claimsApi.getClaims({ mine: true, limit: 8 });
-      setNotifications(buildNotifications(res.claims || []));
+      const [res, advRes] = await Promise.all([
+        claimsApi.getClaims({ mine: true, limit: 8 }),
+        adminApi.listAdvisories().catch(() => ({ success: false, data: { advisories: [] } })),
+      ]);
+      const advisories = advRes?.success ? advRes.data?.advisories || [] : [];
+      setNotifications(buildNotifications(res.claims || [], advisories));
     } catch {
       // Fail silently in navbar
     } finally {
@@ -167,10 +201,13 @@ export function NotificationBell() {
       saveStoredReadIds(userId, updated);
     }
     setIsOpen(false);
-    router.push(`/verification-result/${item.claimId}`);
+    if (!item.isAdvisory && item.claimId) {
+      router.push(`/verification-result/${item.claimId}`);
+    }
   };
 
   const getDotClass = (type: NotificationItem["type"]) => {
+    if (type === "urgent") return "bg-rose-500";
     if (type === "completed") return "bg-emerald-500";
     if (type === "review") return "bg-brand-500";
     return "bg-amber-500";

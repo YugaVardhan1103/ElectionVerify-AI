@@ -63,9 +63,6 @@ export function Navbar() {
               <Link href="/signup" className={getLinkClass("/signup")}>
                 {t("nav.signup")}
               </Link>
-              <Link href="/admin/login" className={getLinkClass("/admin/login")}>
-                {t("nav.adminPortal")}
-              </Link>
             </>
           ) : (
             <>

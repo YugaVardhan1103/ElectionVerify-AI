@@ -170,6 +170,87 @@ export async function updateUserRole(req, res, next) {
 }
 
 /**
+ * Block or Unblock User Account (Admin only)
+ * PATCH /api/users/:id/status
+ */
+export async function updateUserStatus(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { accountStatus } = req.body;
+
+    if (!accountStatus || !["Active", "Suspended"].includes(accountStatus)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid accountStatus. Must be 'Active' or 'Suspended'.",
+      });
+    }
+
+    if (req.user._id.toString() === id && accountStatus === "Suspended") {
+      return res.status(400).json({
+        success: false,
+        error: "You cannot block your own administrator account.",
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      id,
+      { accountStatus },
+      { new: true, runValidators: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found.",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message:
+        accountStatus === "Suspended"
+          ? "User account blocked."
+          : "User account unblocked.",
+      data: { user: user.toJSON() },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Delete User Account (Admin only)
+ * DELETE /api/users/:id
+ */
+export async function deleteUser(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    if (req.user._id.toString() === id) {
+      return res.status(400).json({
+        success: false,
+        error: "You cannot delete your own administrator account.",
+      });
+    }
+
+    const user = await User.findByIdAndDelete(id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found.",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "User account deleted successfully.",
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
  * Retrieve saved / bookmarked claims for authenticated user
  * GET /api/users/saved-claims
  */

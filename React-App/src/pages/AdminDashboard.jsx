@@ -3,35 +3,70 @@ import { Link } from "react-router-dom";
 import Card from "../components/Card";
 import Button from "../components/Button";
 import StatusBadge from "../components/StatusBadge";
-import { getClaims, getClaimStats, updateClaim, deleteClaim } from "../services/claimService.js";
-import { listUsers, updateUserRole } from "../services/adminService.js";
-import { getVerdictById } from "../constants/verdicts.js";
+import {
+  getClaims,
+  getClaimStats,
+  updateClaim,
+  deleteClaim,
+  submitHumanReview,
+} from "../services/claimService.js";
+import {
+  listUsers,
+  updateUserRole,
+  updateUserStatus,
+  deleteUser,
+  listAdvisories,
+  createAdvisory,
+  deleteAdvisory,
+} from "../services/adminService.js";
+import { VERDICTS, getVerdictById } from "../constants/verdicts.js";
+import { useAuth } from "../context/useAuth.js";
 import { useLanguage } from "../context/LanguageContext.jsx";
 
 function AdminDashboard() {
+  const { user: currentUser } = useAuth();
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState("claims");
   const [stats, setStats] = useState(null);
   const [claims, setClaims] = useState([]);
   const [users, setUsers] = useState([]);
+  const [advisories, setAdvisories] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [reviewFilter, setReviewFilter] = useState("ALL");
   const [isLoading, setIsLoading] = useState(true);
   const [actionMessage, setActionMessage] = useState("");
   const [actionError, setActionError] = useState("");
+
+  // Human review form state
+  const [reviewingClaimId, setReviewingClaimId] = useState(null);
+  const [reviewDecision, setReviewDecision] = useState("APPROVED");
+  const [reviewVerdictId, setReviewVerdictId] = useState("SUPPORTED");
+  const [reviewNotes, setReviewNotes] = useState("");
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+
+  // Advisory form state
+  const [advisoryTitle, setAdvisoryTitle] = useState("");
+  const [advisoryMessage, setAdvisoryMessage] = useState("");
+  const [advisorySeverity, setAdvisorySeverity] = useState("info");
+  const [isSendingAdvisory, setIsSendingAdvisory] = useState(false);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
     setActionError("");
     try {
-      const [statsRes, claimsRes, usersRes] = await Promise.all([
+      const [statsRes, claimsRes, usersRes, advisoriesRes] = await Promise.all([
         getClaimStats({ scope: "platform" }),
         getClaims({ limit: 50, searchTerm }),
         listUsers(1, 50),
+        listAdvisories(30),
       ]);
       setStats(statsRes);
       setClaims(claimsRes.claims || []);
       if (usersRes.success && usersRes.data?.users) {
         setUsers(usersRes.data.users);
+      }
+      if (advisoriesRes.success && advisoriesRes.data?.advisories) {
+        setAdvisories(advisoriesRes.data.advisories);
       }
     } catch (err) {
       setActionError(err.message || "Failed to load admin data.");
@@ -69,6 +104,43 @@ function AdminDashboard() {
     }
   }
 
+  function openReviewPanel(claim) {
+    const claimId = claim.id || claim._id;
+    if (reviewingClaimId === claimId) {
+      setReviewingClaimId(null);
+      return;
+    }
+    setReviewingClaimId(claimId);
+    setReviewDecision(claim.verificationReport?.humanReview?.decision || "APPROVED");
+    setReviewVerdictId(claim.verdictId || "SUPPORTED");
+    setReviewNotes(claim.verificationReport?.humanReview?.notes || "");
+  }
+
+  async function handleSubmitHumanReview(e, claimId) {
+    e.preventDefault();
+    setActionMessage("");
+    setActionError("");
+    setIsSubmittingReview(true);
+    try {
+      const res = await submitHumanReview({
+        claimId,
+        decision: reviewDecision,
+        verdictId: reviewDecision === "REVISED" ? reviewVerdictId : undefined,
+        notes: reviewNotes.trim(),
+      });
+      if (res.success) {
+        setActionMessage("Human verification review saved and user report updated.");
+        setReviewingClaimId(null);
+        setReviewNotes("");
+        loadData();
+      } else {
+        setActionError(res.error || "Failed to submit human review.");
+      }
+    } finally {
+      setIsSubmittingReview(false);
+    }
+  }
+
   async function handleRoleChange(userId, newRole) {
     setActionMessage("");
     setActionError("");
@@ -80,6 +152,91 @@ function AdminDashboard() {
       setActionError(res.error || "Failed to update user role.");
     }
   }
+
+  async function handleToggleUserStatus(targetUser) {
+    setActionMessage("");
+    setActionError("");
+    const uid = targetUser.id || targetUser._id;
+    const nextStatus = targetUser.accountStatus === "Suspended" ? "Active" : "Suspended";
+    const res = await updateUserStatus(uid, nextStatus);
+    if (res.success) {
+      setActionMessage(
+        nextStatus === "Suspended"
+          ? `User ${targetUser.email} has been blocked.`
+          : `User ${targetUser.email} has been unblocked.`
+      );
+      loadData();
+    } else {
+      setActionError(res.error || "Failed to update user status.");
+    }
+  }
+
+  async function handleDeleteUser(targetUser) {
+    setActionMessage("");
+    setActionError("");
+    const uid = targetUser.id || targetUser._id;
+    const res = await deleteUser(uid);
+    if (res.success) {
+      setActionMessage(`User ${targetUser.email} deleted permanently.`);
+      loadData();
+    } else {
+      setActionError(res.error || "Failed to delete user.");
+    }
+  }
+
+  async function handleCreateAdvisory(e) {
+    e.preventDefault();
+    if (!advisoryTitle.trim() || !advisoryMessage.trim()) {
+      setActionError("Advisory title and message are required.");
+      return;
+    }
+    setActionMessage("");
+    setActionError("");
+    setIsSendingAdvisory(true);
+    try {
+      const res = await createAdvisory({
+        title: advisoryTitle.trim(),
+        message: advisoryMessage.trim(),
+        severity: advisorySeverity,
+      });
+      if (res.success) {
+        setActionMessage("Advisory sent to all users.");
+        setAdvisoryTitle("");
+        setAdvisoryMessage("");
+        setAdvisorySeverity("info");
+        loadData();
+      } else {
+        setActionError(res.error || "Failed to send advisory.");
+      }
+    } finally {
+      setIsSendingAdvisory(false);
+    }
+  }
+
+  async function handleDeleteAdvisory(advisoryId) {
+    setActionMessage("");
+    setActionError("");
+    const res = await deleteAdvisory(advisoryId);
+    if (res.success) {
+      setActionMessage("Advisory deleted.");
+      loadData();
+    } else {
+      setActionError(res.error || "Failed to delete advisory.");
+    }
+  }
+
+  const awaitingReviewCount = claims.filter(
+    (c) => !c.verificationReport?.humanReview?.isReviewed
+  ).length;
+
+  const filteredClaims = claims.filter((claim) => {
+    const isReviewed = Boolean(claim.verificationReport?.humanReview?.isReviewed);
+    if (reviewFilter === "AWAITING_REVIEW") return !isReviewed;
+    if (reviewFilter === "REVIEWED") return isReviewed;
+    return true;
+  });
+
+  const currentUserId = currentUser?.id || currentUser?._id;
 
   return (
     <main className="min-h-screen bg-background px-6 py-10">
@@ -123,21 +280,21 @@ function AdminDashboard() {
             <h2 className="mt-2 text-3xl font-bold text-text-primary">{stats?.totalClaims ?? 0}</h2>
           </Card>
           <Card>
-            <p className="text-xs font-medium text-text-secondary">Completed Reports</p>
-            <h2 className="mt-2 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
-              {stats?.completedVerifications ?? 0}
+            <p className="text-xs font-medium text-text-secondary">Awaiting Human Review</p>
+            <h2 className="mt-2 text-3xl font-bold text-amber-600 dark:text-amber-400">
+              {awaitingReviewCount}
             </h2>
           </Card>
           <Card>
-            <p className="text-xs font-medium text-text-secondary">Under Review</p>
-            <h2 className="mt-2 text-3xl font-bold text-amber-600 dark:text-amber-400">
-              {stats?.underReview ?? 0}
+            <p className="text-xs font-medium text-text-secondary">Active Advisories</p>
+            <h2 className="mt-2 text-3xl font-bold text-brand-600 dark:text-brand-400">
+              {advisories.length}
             </h2>
           </Card>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 border-b border-border pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-border pb-3">
           <button
             type="button"
             onClick={() => setActiveTab("claims")}
@@ -147,7 +304,7 @@ function AdminDashboard() {
                 : "border border-border bg-surface text-text-secondary hover:text-text-primary"
             }`}
           >
-            Claims Moderation ({claims.length})
+            Submitted Claims &amp; Human Review ({claims.length})
           </button>
           <button
             type="button"
@@ -158,7 +315,18 @@ function AdminDashboard() {
                 : "border border-border bg-surface text-text-secondary hover:text-text-primary"
             }`}
           >
-            Users &amp; Roles ({users.length})
+            Users &amp; Access ({users.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("advisories")}
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+              activeTab === "advisories"
+                ? "bg-brand-600 text-white"
+                : "border border-border bg-surface text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            Advisories &amp; Notifications ({advisories.length})
           </button>
         </div>
 
@@ -168,59 +336,266 @@ function AdminDashboard() {
           </div>
         ) : activeTab === "claims" ? (
           <div className="space-y-4">
-            <input
-              type="text"
-              placeholder="Search claims by title or statement..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full max-w-md rounded-lg border border-border bg-surface px-4 py-2 text-sm text-text-primary outline-none focus:border-brand-600"
-            />
-            {claims.map((claim) => {
-              const claimId = claim.id || claim._id;
-              const verdict = claim.verdictId ? getVerdictById(claim.verdictId) : null;
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <input
+                type="text"
+                placeholder="Search claims by title or statement..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full max-w-md rounded-lg border border-border bg-surface px-4 py-2 text-sm text-text-primary outline-none focus:border-brand-600"
+              />
+              <div className="flex items-center gap-2">
+                {["ALL", "AWAITING_REVIEW", "REVIEWED"].map((filterKey) => (
+                  <button
+                    key={filterKey}
+                    type="button"
+                    onClick={() => setReviewFilter(filterKey)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      reviewFilter === filterKey
+                        ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                        : "border border-border bg-surface text-text-secondary hover:text-text-primary"
+                    }`}
+                  >
+                    {filterKey === "ALL"
+                      ? "All Claims"
+                      : filterKey === "AWAITING_REVIEW"
+                      ? "Awaiting Review"
+                      : "Human Reviewed"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredClaims.length === 0 ? (
+              <Card>
+                <p className="text-sm text-text-secondary">
+                  No claims match the current filter.
+                </p>
+              </Card>
+            ) : (
+              filteredClaims.map((claim) => {
+                const claimId = claim.id || claim._id;
+                const verdict = claim.verdictId ? getVerdictById(claim.verdictId) : null;
+                const humanReview = claim.verificationReport?.humanReview;
+                const isReviewed = Boolean(humanReview?.isReviewed);
+                const isPanelOpen = reviewingClaimId === claimId;
+
+                return (
+                  <Card key={claimId}>
+                    <div className="space-y-4">
+                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusBadge status={claim.status} />
+                            {verdict && (
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${verdict.badgeClass}`}
+                              >
+                                {verdict.shortLabel}
+                              </span>
+                            )}
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                isReviewed
+                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                                  : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                              }`}
+                            >
+                              {isReviewed
+                                ? `Human Verified: ${humanReview.decision}`
+                                : "Awaiting Human Review"}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                claim.isPublic
+                                  ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                              }`}
+                            >
+                              {claim.isPublic ? "Public Registry" : "Private Submission"}
+                            </span>
+                          </div>
+                          <h3 className="font-bold text-text-primary">{claim.title}</h3>
+                          <p className="text-xs text-text-secondary line-clamp-2">
+                            {claim.claimText}
+                          </p>
+                          {isReviewed && humanReview?.notes && (
+                            <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                              Reviewer Note: {humanReview.notes}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openReviewPanel(claim)}
+                            className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+                          >
+                            {isPanelOpen
+                              ? "Close Review"
+                              : isReviewed
+                              ? "Update Human Review"
+                              : "Give Human Review"}
+                          </button>
+                          <Link
+                            to={`/verification-result/${claimId}`}
+                            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-brand-600 hover:border-brand-500 dark:text-brand-400"
+                          >
+                            View Report
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePublic(claim)}
+                            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:border-brand-500"
+                          >
+                            {claim.isPublic ? "Make Private" : "Publish"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteClaim(claimId)}
+                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-red-100 dark:border-rose-900/50 dark:bg-rose-950/40"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+
+                      {isPanelOpen && (
+                        <form
+                          onSubmit={(e) => handleSubmitHumanReview(e, claimId)}
+                          className="rounded-xl border border-brand-200 bg-slate-50 p-4 space-y-3 dark:border-brand-900/50 dark:bg-slate-900/40"
+                        >
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div>
+                              <label className="block text-xs font-semibold text-text-secondary mb-1">
+                                Verification Decision
+                              </label>
+                              <select
+                                value={reviewDecision}
+                                onChange={(e) => setReviewDecision(e.target.value)}
+                                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary outline-none focus:border-brand-600"
+                              >
+                                <option value="APPROVED">Approve Automated Verdict</option>
+                                <option value="REVISED">Revise Verdict</option>
+                                <option value="REQUIRES_FURTHER_INVESTIGATION">
+                                  Requires Further Investigation
+                                </option>
+                              </select>
+                            </div>
+
+                            {reviewDecision === "REVISED" && (
+                              <div>
+                                <label className="block text-xs font-semibold text-text-secondary mb-1">
+                                  Revised Verdict
+                                </label>
+                                <select
+                                  value={reviewVerdictId}
+                                  onChange={(e) => setReviewVerdictId(e.target.value)}
+                                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary outline-none focus:border-brand-600"
+                                >
+                                  {Object.values(VERDICTS).map((v) => (
+                                    <option key={v.id} value={v.id}>
+                                      {v.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-text-secondary mb-1">
+                              Human Verification Notes (displayed in user report)
+                            </label>
+                            <textarea
+                              rows={3}
+                              value={reviewNotes}
+                              onChange={(e) => setReviewNotes(e.target.value)}
+                              placeholder="Explain your verification findings, source checks, or decision rationale..."
+                              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-primary outline-none focus:border-brand-600"
+                            />
+                          </div>
+
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              onClick={() => setReviewingClaimId(null)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button type="submit" disabled={isSubmittingReview}>
+                              {isSubmittingReview ? "Saving..." : "Save Human Review"}
+                            </Button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+                  </Card>
+                );
+              })
+            )}
+          </div>
+        ) : activeTab === "users" ? (
+          <div className="space-y-3">
+            {users.map((u) => {
+              const uid = u.id || u._id;
+              const isSelf = currentUserId && uid === currentUserId;
+              const isSuspended = u.accountStatus === "Suspended";
               return (
-                <Card key={claimId}>
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge status={claim.status} />
-                        {verdict && (
-                          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${verdict.badgeClass}`}>
-                            {verdict.shortLabel}
-                          </span>
-                        )}
+                <Card key={uid}>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-text-primary">{u.name}</p>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                            claim.isPublic
-                              ? "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
-                              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                            isSuspended
+                              ? "bg-red-100 text-red-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                           }`}
                         >
-                          {claim.isPublic ? "Public Registry" : "Private Submission"}
+                          {isSuspended ? "Blocked" : "Active"}
                         </span>
+                        {isSelf && (
+                          <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+                            You
+                          </span>
+                        )}
                       </div>
-                      <h3 className="font-bold text-text-primary">{claim.title}</h3>
-                      <p className="text-xs text-text-secondary line-clamp-2">{claim.claimText}</p>
+                      <p className="text-xs text-text-secondary">{u.email}</p>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <Link
-                        to={`/verification-result/${claimId}`}
-                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-brand-600 hover:border-brand-500 dark:text-brand-400"
-                      >
-                        Review Report
-                      </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-text-secondary">Role:</span>
+                        <select
+                          value={u.role || "user"}
+                          onChange={(e) => handleRoleChange(uid, e.target.value)}
+                          className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary outline-none focus:border-brand-600"
+                        >
+                          <option value="user">user</option>
+                          <option value="reviewer">reviewer</option>
+                          <option value="admin">admin</option>
+                        </select>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => handleTogglePublic(claim)}
-                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:border-brand-500"
+                        disabled={isSelf}
+                        onClick={() => handleToggleUserStatus(u)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-40 ${
+                          isSuspended
+                            ? "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300"
+                            : "border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300"
+                        }`}
                       >
-                        {claim.isPublic ? "Make Private" : "Publish"}
+                        {isSuspended ? "Unblock" : "Block"}
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDeleteClaim(claimId)}
-                        className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-red-100 dark:border-rose-900/50 dark:bg-rose-950/40"
+                        disabled={isSelf}
+                        onClick={() => handleDeleteUser(u)}
+                        className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-red-100 disabled:opacity-40 dark:border-rose-900/50 dark:bg-rose-950/40"
                       >
                         Delete
                       </button>
@@ -231,32 +606,114 @@ function AdminDashboard() {
             })}
           </div>
         ) : (
-          <div className="space-y-3">
-            {users.map((u) => {
-              const uid = u.id || u._id;
-              return (
-                <Card key={uid}>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="font-semibold text-text-primary">{u.name}</p>
-                      <p className="text-xs text-text-secondary">{u.email}</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-text-secondary">Role:</span>
-                      <select
-                        value={u.role || "user"}
-                        onChange={(e) => handleRoleChange(uid, e.target.value)}
-                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary outline-none focus:border-brand-600"
-                      >
-                        <option value="user">user</option>
-                        <option value="reviewer">reviewer</option>
-                        <option value="admin">admin</option>
-                      </select>
-                    </div>
+          <div className="space-y-6">
+            <Card>
+              <h2 className="text-base font-bold text-text-primary mb-3">
+                Send Advisory / Notification to All Users
+              </h2>
+              <form onSubmit={handleCreateAdvisory} className="space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-text-secondary mb-1">
+                      Advisory Title
+                    </label>
+                    <input
+                      type="text"
+                      value={advisoryTitle}
+                      onChange={(e) => setAdvisoryTitle(e.target.value)}
+                      placeholder="e.g., Official Election Polling Verification Notice"
+                      className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-600"
+                      required
+                    />
                   </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-text-secondary mb-1">
+                      Severity
+                    </label>
+                    <select
+                      value={advisorySeverity}
+                      onChange={(e) => setAdvisorySeverity(e.target.value)}
+                      className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-primary outline-none focus:border-brand-600"
+                    >
+                      <option value="info">Info</option>
+                      <option value="warning">Warning</option>
+                      <option value="urgent">Urgent</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-text-secondary mb-1">
+                    Message
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={advisoryMessage}
+                    onChange={(e) => setAdvisoryMessage(e.target.value)}
+                    placeholder="Write the advisory or notification message for all users..."
+                    className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-600"
+                    required
+                  />
+                </div>
+                <div className="flex justify-end">
+                  <Button type="submit" disabled={isSendingAdvisory}>
+                    {isSendingAdvisory ? "Sending..." : "Send Advisory to All Users"}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-text-primary">
+                Published Advisories ({advisories.length})
+              </h3>
+              {advisories.length === 0 ? (
+                <Card>
+                  <p className="text-sm text-text-secondary">
+                    No advisories have been sent yet.
+                  </p>
                 </Card>
-              );
-            })}
+              ) : (
+                advisories.map((adv) => {
+                  const advId = adv.id || adv._id;
+                  const severityBadge =
+                    adv.severity === "urgent"
+                      ? "bg-red-100 text-red-700 dark:bg-rose-950/60 dark:text-rose-300"
+                      : adv.severity === "warning"
+                      ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                      : "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300";
+
+                  return (
+                    <Card key={advId}>
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${severityBadge}`}
+                            >
+                              {adv.severity || "info"}
+                            </span>
+                            <span className="text-xs text-text-secondary">
+                              By {adv.createdByName || "Administrator"}
+                            </span>
+                          </div>
+                          <h4 className="font-bold text-text-primary">{adv.title}</h4>
+                          <p className="text-xs text-text-secondary whitespace-pre-line">
+                            {adv.message}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAdvisory(advId)}
+                          className="shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-red-100 dark:border-rose-900/50 dark:bg-rose-950/40"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </Card>
+                  );
+                })
+              )}
+            </div>
           </div>
         )}
       </div>

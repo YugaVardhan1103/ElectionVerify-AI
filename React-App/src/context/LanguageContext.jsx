@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { LANGUAGE_OPTIONS, translate } from "../constants/translations.js";
+import { applyDomTranslations } from "../utils/domTranslator.js";
 
 const LANGUAGE_STORAGE_KEY = "electionverify_language";
 
@@ -31,11 +32,28 @@ export function LanguageProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      const short =
-        LANGUAGE_OPTIONS.find((l) => l.code === language)?.short.toLowerCase() || "en";
-      document.documentElement.lang = short;
-    }
+    if (typeof document === "undefined") return undefined;
+    const short =
+      LANGUAGE_OPTIONS.find((l) => l.code === language)?.short.toLowerCase() || "en";
+    document.documentElement.lang = short;
+
+    applyDomTranslations(language);
+
+    let timer = null;
+    const observer = new MutationObserver(() => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => applyDomTranslations(language), 40);
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [language]);
 
   const t = useCallback((key) => translate(language, key), [language]);

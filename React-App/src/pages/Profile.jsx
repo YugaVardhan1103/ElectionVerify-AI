@@ -27,7 +27,7 @@ function Profile() {
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
   const { logout } = useAuth();
-  const { setLanguage } = useLanguage();
+  const { t, setLanguage } = useLanguage();
 
   // Profile state from service
   const [profile, setProfile] = useState(() => ({
@@ -292,9 +292,9 @@ function Profile() {
     <main className="min-h-screen bg-background px-6 py-10">
       <div className="mx-auto max-w-4xl space-y-8">
         <div>
-          <h1 className="text-3xl font-bold">My Profile &amp; Settings</h1>
+          <h1 className="text-3xl font-bold">{t("profile.title")}</h1>
           <p className="mt-2 text-text-secondary">
-            Manage your personal details, credentials, notifications, and theme preferences.
+            {t("profile.subtitle")}
           </p>
         </div>
 

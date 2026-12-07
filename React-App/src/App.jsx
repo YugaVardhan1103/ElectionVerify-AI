@@ -12,7 +12,6 @@ import VerificationResult from "./pages/VerificationResult";
 import VerificationHistory from "./pages/VerificationHistory";
 import Profile from "./pages/Profile";
 import ReviewerQueue from "./pages/ReviewerQueue";
-import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import ForgotPassword from "./pages/ForgotPassword";
 import NotFound from "./pages/NotFound";
@@ -26,7 +25,6 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
 

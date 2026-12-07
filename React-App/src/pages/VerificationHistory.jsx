@@ -5,6 +5,7 @@ import Card from "../components/Card";
 import StatusBadge from "../components/StatusBadge";
 import OfflineNotice from "../components/OfflineNotice";
 import { useAuth } from "../context/useAuth.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
 import { getClaims, getClaimStats } from "../services/claimService.js";
 import { VERDICT_LIST, getVerdictById } from "../constants/verdicts.js";
 
@@ -16,6 +17,7 @@ import { VERDICT_LIST, getVerdictById } from "../constants/verdicts.js";
  */
 function VerificationHistory() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [selectedVerdict, setSelectedVerdict] = useState("ALL");
@@ -99,9 +101,9 @@ function VerificationHistory() {
   return (
     <main className="min-h-screen bg-background px-6 py-10">
       <div className="mx-auto max-w-7xl">
-        <h1 className="text-3xl font-bold">Verification History</h1>
+        <h1 className="text-3xl font-bold">{t("history.title")}</h1>
         <p className="mt-2 text-text-secondary">
-          Track and inspect past claim submissions, review statuses, and verified records.
+          {t("history.subtitle")}
         </p>
 
         {user && (
@@ -115,7 +117,7 @@ function VerificationHistory() {
                   : "border border-border bg-surface text-text-secondary hover:text-text-primary"
               }`}
             >
-              Public Claims & Registry
+              {t("history.publicTab")}
             </button>
             <button
               type="button"
@@ -126,7 +128,7 @@ function VerificationHistory() {
                   : "border border-border bg-surface text-text-secondary hover:text-text-primary"
               }`}
             >
-              My Submissions
+              {t("history.mineTab")}
             </button>
           </div>
         )}
@@ -143,7 +145,7 @@ function VerificationHistory() {
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
             <Card>
               <p className="text-sm font-medium text-text-secondary">
-                Total Tracked Claims
+                {t("history.totalTracked")}
               </p>
               <h2 className="mt-3 text-3xl font-bold">{stats.totalClaims}</h2>
               <p className="mt-2 text-sm text-text-secondary">
@@ -153,7 +155,7 @@ function VerificationHistory() {
 
             <Card>
               <p className="text-sm font-medium text-text-secondary">
-                Completed Reports
+                {t("history.completedReports")}
               </p>
               <h2 className="mt-3 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
                 {stats.completedVerifications}
@@ -165,7 +167,7 @@ function VerificationHistory() {
 
             <Card>
               <p className="text-sm font-medium text-text-secondary">
-                Under Review
+                {t("history.underReview")}
               </p>
               <h2 className="mt-3 text-3xl font-bold text-amber-600 dark:text-amber-400">
                 {stats.underReview}

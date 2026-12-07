@@ -97,7 +97,7 @@ function Dashboard() {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <Card>
               <p className="text-sm font-medium text-text-secondary">
-                Total Claims Checked
+                {t("dashboard.totalClaims")}
               </p>
               <h2 className="mt-3 text-3xl font-bold">{stats.totalClaims}</h2>
               <p className="mt-2 text-sm text-text-secondary">
@@ -107,7 +107,7 @@ function Dashboard() {
 
             <Card>
               <p className="text-sm font-medium text-text-secondary">
-                Supported
+                {t("dashboard.supported")}
               </p>
               <h2 className="mt-3 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
                 {stats.byVerdict?.SUPPORTED ?? 0}
@@ -119,7 +119,7 @@ function Dashboard() {
 
             <Card>
               <p className="text-sm font-medium text-text-secondary">
-                Contradicted
+                {t("dashboard.contradicted")}
               </p>
               <h2 className="mt-3 text-3xl font-bold text-rose-600 dark:text-rose-400">
                 {stats.byVerdict?.CONTRADICTED ?? 0}
@@ -131,7 +131,7 @@ function Dashboard() {
 
             <Card>
               <p className="text-sm font-medium text-text-secondary">
-                Under Review
+                {t("dashboard.underReview")}
               </p>
               <h2 className="mt-3 text-3xl font-bold text-amber-600 dark:text-amber-400">
                 {stats.underReview}
@@ -146,7 +146,7 @@ function Dashboard() {
         {/* Quick Action Banner */}
         <div className="mt-8 card flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-bold">Verify an Election Claim</h2>
+            <h2 className="text-xl font-bold">{t("dashboard.verifyBannerTitle")}</h2>
             <p className="mt-1 text-sm text-text-secondary">
               Have an election-related statement to investigate? Submit it for evidence retrieval and analysis.
             </p>
@@ -155,7 +155,7 @@ function Dashboard() {
             onClick={() => navigate("/submit-claim")}
             className="whitespace-nowrap"
           >
-            + Verify a Claim
+            {t("dashboard.verifyBannerBtn")}
           </Button>
         </div>
 
@@ -163,7 +163,7 @@ function Dashboard() {
         <div className="mt-10">
           <div className="mb-5 flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold">Recent Claims</h2>
+              <h2 className="text-xl font-bold">{t("dashboard.recentClaims")}</h2>
               <p className="mt-1 text-sm text-text-secondary">
                 Latest claims processed or under review.
               </p>
@@ -173,7 +173,7 @@ function Dashboard() {
               onClick={() => navigate("/verification-history")}
               className="text-sm font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400"
             >
-              View All &rarr;
+              {t("dashboard.viewAll")} &rarr;
             </button>
           </div>
 

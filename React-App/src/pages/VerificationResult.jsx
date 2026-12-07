@@ -711,7 +711,7 @@ function VerificationResult() {
                           rel="noreferrer noopener"
                           className="rounded bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100 dark:bg-brand-950 dark:text-brand-300"
                         >
-                          Visit &nearr;
+                          Visit
                         </a>
                       </div>
                     </div>

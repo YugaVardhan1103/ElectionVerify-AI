@@ -68,9 +68,6 @@ function Navbar() {
               <NavLink to="/signup" className={getLinkClass}>
                 {t("nav.signup")}
               </NavLink>
-              <NavLink to="/admin/login" className={getLinkClass}>
-                {t("nav.adminPortal")}
-              </NavLink>
             </>
           ) : (
             <>
