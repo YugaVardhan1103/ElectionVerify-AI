@@ -2,7 +2,9 @@ import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/useTheme.js";
 import { useAuth } from "../context/useAuth.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
 import NotificationBell from "./NotificationBell";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 /**
  * ElectionVerify AI - Primary Navigation Header
@@ -19,6 +21,7 @@ function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { resolvedTheme, toggleTheme } = useTheme();
   const { isAuthenticated, user, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const getLinkClass = ({ isActive }) =>
@@ -57,33 +60,41 @@ function Navbar() {
           {!isAuthenticated ? (
             <>
               <NavLink to="/" className={getLinkClass} end>
-                Home
+                {t("nav.home")}
               </NavLink>
               <NavLink to="/login" className={getLinkClass}>
-                Login
+                {t("nav.login")}
               </NavLink>
               <NavLink to="/signup" className={getLinkClass}>
-                Sign Up
+                {t("nav.signup")}
+              </NavLink>
+              <NavLink to="/admin/login" className={getLinkClass}>
+                {t("nav.adminPortal")}
               </NavLink>
             </>
           ) : (
             <>
               <NavLink to="/dashboard" className={getLinkClass}>
-                Dashboard
+                {t("nav.dashboard")}
               </NavLink>
               <NavLink to="/submit-claim" className={getLinkClass}>
-                Submit Claim
+                {t("nav.submitClaim")}
               </NavLink>
               <NavLink to="/verification-history" className={getLinkClass}>
-                History
+                {t("nav.history")}
               </NavLink>
               <NavLink to="/profile" className={getLinkClass}>
-                Profile
+                {t("nav.profile")}
               </NavLink>
               <NotificationBell />
               {(user?.role === "reviewer" || user?.role === "admin") && (
                 <NavLink to="/reviewer-queue" className={getLinkClass}>
-                  Review Queue
+                  {t("nav.reviewQueue")}
+                </NavLink>
+              )}
+              {user?.role === "admin" && (
+                <NavLink to="/admin" className={getLinkClass}>
+                  {t("nav.admin")}
                 </NavLink>
               )}
               {user?.avatarUrl ? (
@@ -107,10 +118,12 @@ function Navbar() {
                 onClick={handleLogout}
                 className="rounded px-2 py-1 text-sm font-medium text-text-secondary transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                Logout
+                {t("nav.logout")}
               </button>
             </>
           )}
+
+          <LanguageSwitcher />
 
           {/* Theme Toggle Button (Desktop) */}
           <button
@@ -158,9 +171,10 @@ function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Controls: Notification Bell, Theme Toggle & Hamburger Button */}
-        <div className="flex items-center gap-3 sm:hidden">
+        {/* Mobile Controls: Notification Bell, Language Switcher, Theme Toggle & Hamburger Button */}
+        <div className="flex items-center gap-2 sm:hidden">
           {isAuthenticated && <NotificationBell />}
+          <LanguageSwitcher />
           {/* Theme Toggle Button (Mobile) */}
           <button
             type="button"

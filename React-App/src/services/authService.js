@@ -38,7 +38,7 @@ let inMemoryAuthState = {
  * @param {string} credentials.password
  * @returns {Promise<{ success: boolean, user?: object, token?: string, error?: string, isDemo?: boolean }>}
  */
-export async function login({ email, password } = {}) {
+export async function login({ email, password, adminOnly = false } = {}) {
   const emailValidation = validateEmail(email);
   if (!emailValidation.isValid) {
     return { success: false, error: emailValidation.error };
@@ -52,7 +52,11 @@ export async function login({ email, password } = {}) {
   // Attempt real authentication against Shared-Backend
   const res = await request("/auth/login", {
     method: "POST",
-    body: JSON.stringify({ email: email.trim(), password }),
+    body: JSON.stringify({
+      email: email.trim(),
+      password,
+      ...(adminOnly ? { adminOnly: true } : {}),
+    }),
   });
 
   if (res.success && res.data) {

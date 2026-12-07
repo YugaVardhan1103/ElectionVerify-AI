@@ -126,6 +126,7 @@ export interface ClaimItem {
   status: ClaimProcessingStatus;
   verdictId: CanonicalVerdictId | null;
   categoryTags?: string[];
+  isPublic?: boolean;
   verificationReport?: VerificationReportData | null;
   isSampleData?: boolean;
 }

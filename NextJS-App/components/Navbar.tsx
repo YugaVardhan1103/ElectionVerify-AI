@@ -5,12 +5,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { NotificationBell } from "@/components/NotificationBell";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { resolvedTheme, toggleTheme } = useTheme();
   const { user, isAuthenticated, logout } = useAuth();
+  const { t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -52,33 +55,41 @@ export function Navbar() {
           {!isAuthenticated ? (
             <>
               <Link href="/" className={getLinkClass("/")}>
-                Home
+                {t("nav.home")}
               </Link>
               <Link href="/login" className={getLinkClass("/login")}>
-                Login
+                {t("nav.login")}
               </Link>
               <Link href="/signup" className={getLinkClass("/signup")}>
-                Sign Up
+                {t("nav.signup")}
+              </Link>
+              <Link href="/admin/login" className={getLinkClass("/admin/login")}>
+                {t("nav.adminPortal")}
               </Link>
             </>
           ) : (
             <>
               <Link href="/dashboard" className={getLinkClass("/dashboard")}>
-                Dashboard
+                {t("nav.dashboard")}
               </Link>
               <Link href="/submit-claim" className={getLinkClass("/submit-claim")}>
-                Submit Claim
+                {t("nav.submitClaim")}
               </Link>
               <Link
                 href="/verification-history"
                 className={getLinkClass("/verification-history")}
               >
-                History
+                {t("nav.history")}
               </Link>
               <Link href="/profile" className={getLinkClass("/profile")}>
-                Profile
+                {t("nav.profile")}
               </Link>
               <NotificationBell />
+              {user?.role === "admin" && (
+                <Link href="/admin" className={getLinkClass("/admin")}>
+                  {t("nav.admin")}
+                </Link>
+              )}
               {user?.avatarUrl ? (
                 <Link
                   href="/profile"
@@ -100,10 +111,12 @@ export function Navbar() {
                 onClick={handleLogout}
                 className="rounded px-2.5 py-1 text-sm font-medium text-text-secondary transition-colors hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                Logout
+                {t("nav.logout")}
               </button>
             </>
           )}
+
+          <LanguageSwitcher />
 
           {/* Theme Toggle Button (Desktop) */}
           <button
@@ -150,8 +163,9 @@ export function Navbar() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex items-center gap-3 sm:hidden">
+        <div className="flex items-center gap-2 sm:hidden">
           {isAuthenticated && <NotificationBell />}
+          <LanguageSwitcher />
           {/* Mobile Theme Toggle */}
           <button
             type="button"

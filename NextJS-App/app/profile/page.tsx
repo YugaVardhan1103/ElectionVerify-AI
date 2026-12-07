@@ -8,6 +8,7 @@ import Button from "@/components/Button";
 import FormInput from "@/components/FormInput";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { userApi, claimsApi } from "@/lib/api";
 import { SUPPORTED_LANGUAGES } from "@/constants/verdicts";
 import { validateName, validateEmail } from "@/lib/validators";
@@ -17,6 +18,7 @@ export default function ProfilePage() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { logout } = useAuth();
+  const { setLanguage } = useLanguage();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -120,6 +122,7 @@ export default function ProfilePage() {
 
   const handleSavePreferences = async () => {
     setPrefMessage("");
+    setLanguage(preferredLanguage);
     const res = await userApi.updatePreferences({
       preferredLanguage,
       theme,

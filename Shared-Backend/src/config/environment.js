@@ -73,6 +73,10 @@ export const env = Object.freeze({
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY || "",
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET || "",
 
+  // Dedicated Admin Portal Credentials
+  ADMIN_EMAIL: (process.env.ADMIN_EMAIL || "").trim().toLowerCase(),
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",
+
   // Rate Limiting
   RATE_LIMIT_WINDOW_MS: parseInt(
     process.env.RATE_LIMIT_WINDOW_MS || "900000",

@@ -8,7 +8,7 @@ interface AuthContextType {
   user: UserProfile | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (credentials: { email: string; password: string }) => Promise<{ success: boolean; error?: string }>;
+  login: (credentials: { email: string; password: string; adminOnly?: boolean }) => Promise<{ success: boolean; error?: string }>;
   socialLogin: (payload?: {
     provider?: string;
     idToken?: string;
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     initAuth();
   }, []);
 
-  const login = useCallback(async (credentials: { email: string; password: string }) => {
+  const login = useCallback(async (credentials: { email: string; password: string; adminOnly?: boolean }) => {
     setIsLoading(true);
     const res = await authApi.login(credentials);
     setIsLoading(false);

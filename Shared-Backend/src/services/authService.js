@@ -1,5 +1,7 @@
 import crypto from "crypto";
 import { User } from "../models/User.js";
+import { env } from "../config/environment.js";
+import { USER_ROLES } from "../config/constants.js";
 
 /**
  * ElectionVerify AI - Authentication & Profile Service
@@ -45,8 +47,46 @@ export class AuthService {
    * @param {object} credentials
    * @returns {Promise<{ user: object, token: string }>}
    */
-  async login({ email, password }) {
+  async login({ email, password, adminOnly = false }) {
     const cleanEmail = email.trim().toLowerCase();
+
+    // If configured ADMIN_EMAIL & ADMIN_PASSWORD match, ensure the admin user exists and has admin role
+    if (
+      env.ADMIN_EMAIL &&
+      env.ADMIN_PASSWORD &&
+      cleanEmail === env.ADMIN_EMAIL &&
+      password === env.ADMIN_PASSWORD
+    ) {
+      let adminUser = await User.findOne({ email: cleanEmail }).select("+password");
+      if (!adminUser) {
+        adminUser = await User.create({
+          name: "Platform Administrator",
+          email: cleanEmail,
+          password: env.ADMIN_PASSWORD,
+          role: USER_ROLES.ADMIN,
+          accountStatus: "Active",
+        });
+      } else {
+        let modified = false;
+        if (adminUser.role !== USER_ROLES.ADMIN) {
+          adminUser.role = USER_ROLES.ADMIN;
+          modified = true;
+        }
+        const matches = await adminUser.comparePassword(env.ADMIN_PASSWORD);
+        if (!matches) {
+          adminUser.password = env.ADMIN_PASSWORD;
+          modified = true;
+        }
+        if (modified) {
+          await adminUser.save();
+        }
+      }
+      const token = adminUser.generateAuthToken();
+      return {
+        user: adminUser.toJSON(),
+        token,
+      };
+    }
 
     // Must explicitly select '+password' because schema defines select: false
     const user = await User.findOne({ email: cleanEmail }).select("+password");
@@ -66,6 +106,12 @@ export class AuthService {
 
     if (user.accountStatus === "Suspended") {
       const error = new Error("Account has been suspended.");
+      error.statusCode = 403;
+      throw error;
+    }
+
+    if (adminOnly && user.role !== USER_ROLES.ADMIN) {
+      const error = new Error("Access denied. Administrator privileges required.");
       error.statusCode = 403;
       throw error;
     }

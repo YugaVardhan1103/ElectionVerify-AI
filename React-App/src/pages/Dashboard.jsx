@@ -6,6 +6,7 @@ import OfflineNotice from "../components/OfflineNotice";
 import StatusBadge from "../components/StatusBadge";
 import { getClaimStats, getClaims } from "../services/claimService.js";
 import { getVerdictById } from "../constants/verdicts.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
 /**
  * ElectionVerify AI - Dashboard Page
  *
@@ -14,6 +15,7 @@ import { getVerdictById } from "../constants/verdicts.js";
  */
 function Dashboard() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [stats, setStats] = useState(null);
   const [recentClaims, setRecentClaims] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -75,13 +77,13 @@ function Dashboard() {
         {/* Page Header */}
         <div className="mb-6">
           <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">
-            OVERVIEW
+            {t("dashboard.overview")}
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">
-            Verification Dashboard
+            {t("dashboard.title")}
           </h1>
           <p className="mt-2 text-text-secondary">
-            Monitor election claim verification activity, evidence assessments, and review statuses.
+            {t("dashboard.subtitle")}
           </p>
         </div>
 

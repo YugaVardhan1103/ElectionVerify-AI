@@ -25,8 +25,12 @@ export async function register(req, res, next) {
  */
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
-    const result = await authService.login({ email, password });
+    const { email, password, adminOnly } = req.body;
+    const result = await authService.login({
+      email,
+      password,
+      adminOnly: Boolean(adminOnly),
+    });
 
     res.status(200).json({
       success: true,

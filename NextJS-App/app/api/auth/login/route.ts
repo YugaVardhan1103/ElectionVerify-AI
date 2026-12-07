@@ -47,7 +47,7 @@ function formatUserProfile(user: {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
-    const { email, password } = body;
+    const { email, password, adminOnly } = body;
 
     if (!email || !password) {
       return NextResponse.json(
@@ -57,6 +57,46 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
+    const configuredAdminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const configuredAdminPassword = process.env.ADMIN_PASSWORD || "";
+
+    // If configured ADMIN_EMAIL & ADMIN_PASSWORD match, ensure the admin user exists in Prisma
+    if (
+      configuredAdminEmail &&
+      configuredAdminPassword &&
+      normalizedEmail === configuredAdminEmail &&
+      String(password) === configuredAdminPassword
+    ) {
+      const hashedPassword = await bcrypt.hash(configuredAdminPassword, 10);
+      const adminUser = await prisma.user.upsert({
+        where: { email: normalizedEmail },
+        update: {
+          role: "admin",
+          accountStatus: "Active",
+          password: hashedPassword,
+        },
+        create: {
+          name: "Platform Administrator",
+          email: normalizedEmail,
+          password: hashedPassword,
+          role: "admin",
+          accountStatus: "Active",
+          authProvider: "local",
+        },
+      });
+
+      const token = signToken({
+        id: adminUser.id,
+        email: adminUser.email,
+        role: adminUser.role,
+      });
+
+      return NextResponse.json({
+        success: true,
+        user: formatUserProfile(adminUser),
+        token,
+      });
+    }
 
     // Look up user in electionverify_nextjs
     const user = await prisma.user.findUnique({
@@ -85,6 +125,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: "Invalid email or password." },
         { status: 401 }
+      );
+    }
+
+    if (adminOnly && user.role !== "admin") {
+      return NextResponse.json(
+        { success: false, error: "Access denied. Administrator privileges required." },
+        { status: 403 }
       );
     }
 

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/useTheme.js";
 import { useAuth } from "../context/useAuth.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
 import FormInput from "../components/FormInput";
 import Button from "../components/Button";
 import Card from "../components/Card";
@@ -26,6 +27,7 @@ function Profile() {
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
   const { logout } = useAuth();
+  const { setLanguage } = useLanguage();
 
   // Profile state from service
   const [profile, setProfile] = useState(() => ({
@@ -203,6 +205,7 @@ function Profile() {
   // Handle account preferences save (Language & Theme)
   async function handleSaveAccountPrefs() {
     setAccountPrefNotice("");
+    setLanguage(preferredLanguage);
     const res = await updatePreferences({
       preferredLanguage,
       theme,

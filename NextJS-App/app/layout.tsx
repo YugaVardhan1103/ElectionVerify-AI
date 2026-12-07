@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { ParticleNetwork } from "@/components/ParticleNetwork";
 
@@ -49,11 +50,13 @@ export default function RootLayout({
         <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
         <Script src="https://connect.facebook.net/en_US/sdk.js" strategy="afterInteractive" />
         <ThemeProvider>
-          <AuthProvider>
-            <ParticleNetwork />
-            <Navbar />
-            <div className="relative z-10 flex-1">{children}</div>
-          </AuthProvider>
+          <LanguageProvider>
+            <AuthProvider>
+              <ParticleNetwork />
+              <Navbar />
+              <div className="relative z-10 flex-1">{children}</div>
+            </AuthProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

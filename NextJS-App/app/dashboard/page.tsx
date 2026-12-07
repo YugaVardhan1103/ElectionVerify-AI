@@ -10,10 +10,12 @@ import VerdictBadge from "@/components/VerdictBadge";
 import StatusBadge from "@/components/StatusBadge";
 import OfflineNotice from "@/components/OfflineNotice";
 import { claimsApi } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 import { ClaimItem, ClaimStats } from "@/types";
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [stats, setStats] = useState<ClaimStats | null>(null);
   const [recentClaims, setRecentClaims] = useState<ClaimItem[]>([]);
   const [isOffline, setIsOffline] = useState(false);
@@ -60,13 +62,13 @@ export default function DashboardPage() {
           {/* Header */}
           <div className="mb-6">
             <p className="text-xs font-semibold tracking-wide text-brand-600 dark:text-brand-400">
-              OVERVIEW
+              {t("dashboard.overview")}
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-text-primary">
-              Verification Dashboard
+              {t("dashboard.title")}
             </h1>
             <p className="mt-1.5 text-sm text-text-secondary">
-              Real-time summary of submitted election statements, canonical verdict distributions, and review statuses.
+              {t("dashboard.subtitle")}
             </p>
           </div>
 

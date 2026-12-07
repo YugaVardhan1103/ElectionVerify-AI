@@ -25,7 +25,10 @@ export function buildApiUrl(endpoint: string): string {
 
   if (
     normalized.startsWith("/auth/") ||
+    normalized === "/users" ||
+    normalized.startsWith("/users?") ||
     normalized.startsWith("/users/profile") ||
+    /^\/users\/[^/]+\/role/.test(normalized) ||
     (normalized.startsWith("/claims") &&
       !normalized.startsWith("/claims/upload-evidence")) ||
     normalized.startsWith("/verification/")
@@ -196,7 +199,7 @@ export const authApi = {
     return { success: false, error: res.error };
   },
 
-  async login(data: { email: string; password: string }) {
+  async login(data: { email: string; password: string; adminOnly?: boolean }) {
     const res = await request<{ user: UserProfile; token: string }>("/auth/login", {
       method: "POST",
       body: JSON.stringify(data),
@@ -752,6 +755,22 @@ export const claimsApi = {
         verdictId: params.verdictId,
         notes: params.notes || "",
       }),
+    });
+  },
+};
+
+/* ================= ADMIN API ================= */
+export const adminApi = {
+  async listUsers(page = 1, limit = 50) {
+    return request<{ users: UserProfile[]; pagination: any }>(
+      `/users?page=${page}&limit=${limit}`
+    );
+  },
+
+  async updateUserRole(userId: string, role: "user" | "reviewer" | "admin") {
+    return request<{ user: UserProfile }>(`/users/${userId}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
     });
   },
 };

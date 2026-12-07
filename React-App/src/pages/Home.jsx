@@ -1,8 +1,10 @@
 
 import { Link } from "react-router-dom";
 import HeroVerificationPreview from "../components/HeroVerificationPreview";
+import { useLanguage } from "../context/LanguageContext";
 
 function Home() {
+  const { t } = useLanguage();
   return (
     <>
     <main>
@@ -14,42 +16,39 @@ function Home() {
             <div className="lg:col-span-6">
 
             <p className="mb-5 font-semibold tracking-wide text-brand-600 dark:text-brand-400">
-              AI-POWERED ELECTION INFORMATION VERIFICATION
+              {t("home.badge")}
             </p>
 
             <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
               <span className="dark:drop-shadow-[0_0_16px_rgba(255,255,255,0.22)]">
-                Don't just believe it.
+                {t("home.heroLine1")}
               </span>
               <span className="block text-brand-600 dark:text-brand-400 drop-shadow-[0_0_20px_rgba(59,130,246,0.45)] dark:drop-shadow-[0_0_28px_rgba(59,130,246,0.85)]">
-                Verify it.
+                {t("home.heroLine2")}
               </span>
             </h1>
 
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-secondary">
-            Investigate election-related claims with AI-assisted
-            analysis, reliable evidence, and transparent verification
-            reports. Make informed decisions based on facts.
+            {t("home.heroDesc")}
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4">
 
             <Link to="/signup" className="btn-primary">
-              Get Started
+              {t("home.getStarted")}
             </Link>
 
             <a
               href="#how-it-works"
               className="btn-secondary"
             >
-              How It Works
+              {t("home.howItWorks")}
             </a>
 
           </div>
 
           <p className="mt-5 text-sm text-text-secondary">
-            Evidence-driven information. Transparent analysis.
-            Human oversight.
+            {t("home.trustLine")}
           </p>
 
           </div>

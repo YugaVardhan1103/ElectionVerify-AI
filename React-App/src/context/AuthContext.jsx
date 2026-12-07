@@ -41,9 +41,9 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async ({ email, password } = {}) => {
+  const login = useCallback(async ({ email, password, adminOnly = false } = {}) => {
     setIsLoading(true);
-    const result = await apiLogin({ email, password });
+    const result = await apiLogin({ email, password, adminOnly });
     setIsLoading(false);
     if (result.success && result.user) {
       setUser(result.user);
