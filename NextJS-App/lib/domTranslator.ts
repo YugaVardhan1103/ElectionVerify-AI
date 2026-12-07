@@ -282,6 +282,7 @@ export const PHRASE_MAP: Record<string, Record<string, string>> = {
 };
 
 const originalTextMap = new WeakMap<Node, string>();
+const lastTranslatedMap = new WeakMap<Node, string>();
 
 export function applyDomTranslations(language: string) {
   if (typeof document === "undefined" || !document.body) return;
@@ -295,16 +296,27 @@ export function applyDomTranslations(language: string) {
       continue;
     }
 
-    if (!originalTextMap.has(node)) {
-      originalTextMap.set(node, node.nodeValue || "");
+    const currentVal = node.nodeValue || "";
+    const lastTranslated = lastTranslatedMap.get(node);
+
+    // If React updated this text node independently, refresh its original source text.
+    if (!originalTextMap.has(node) || (lastTranslated !== undefined && currentVal !== lastTranslated)) {
+      originalTextMap.set(node, currentVal);
+      lastTranslatedMap.delete(node);
+    } else if (lastTranslated === undefined && (!dict || language === "English")) {
+      originalTextMap.set(node, currentVal);
     }
+
     const original = originalTextMap.get(node) || "";
     const trimmed = original.trim();
     if (!trimmed) continue;
 
     if (!dict || language === "English") {
-      if (node.nodeValue !== original) {
-        node.nodeValue = original;
+      if (lastTranslatedMap.has(node)) {
+        if (currentVal !== original) {
+          node.nodeValue = original;
+        }
+        lastTranslatedMap.delete(node);
       }
       continue;
     }
@@ -314,9 +326,10 @@ export function applyDomTranslations(language: string) {
       const leading = original.slice(0, original.indexOf(trimmed));
       const trailing = original.slice(original.indexOf(trimmed) + trimmed.length);
       const nextVal = `${leading}${translated}${trailing}`;
-      if (node.nodeValue !== nextVal) {
+      if (currentVal !== nextVal) {
         node.nodeValue = nextVal;
       }
+      lastTranslatedMap.set(node, nextVal);
     }
   }
 }

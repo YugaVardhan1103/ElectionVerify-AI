@@ -48,6 +48,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = short;
 
     applyDomTranslations(language);
+    if (language === "English") return undefined;
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     const observer = new MutationObserver(() => {

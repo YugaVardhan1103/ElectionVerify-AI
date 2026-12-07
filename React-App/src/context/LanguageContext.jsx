@@ -38,6 +38,7 @@ export function LanguageProvider({ children }) {
     document.documentElement.lang = short;
 
     applyDomTranslations(language);
+    if (language === "English") return undefined;
 
     let timer = null;
     const observer = new MutationObserver(() => {
