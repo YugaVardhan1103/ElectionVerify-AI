@@ -94,6 +94,16 @@ const UserSchema = new mongoose.Schema(
         ref: "Claim",
       },
     ],
+    resetPasswordToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   {
     timestamps: true,
@@ -102,6 +112,8 @@ const UserSchema = new mongoose.Schema(
       transform(doc, ret) {
         ret.id = ret._id ? ret._id.toString() : ret.id;
         delete ret.password;
+        delete ret.resetPasswordToken;
+        delete ret.resetPasswordExpires;
         delete ret.__v;
         return ret;
       },

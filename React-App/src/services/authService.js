@@ -294,3 +294,45 @@ export function getAuthState() {
     user: inMemoryAuthState.currentUser ? { ...inMemoryAuthState.currentUser } : storedUser,
   };
 }
+
+export async function forgotPassword(email) {
+  const res = await request("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email: String(email || "").trim() }),
+  });
+
+  if (res.success) {
+    return {
+      success: true,
+      message:
+        res.message ||
+        "If an account matches this email address, password reset instructions have been sent.",
+    };
+  }
+
+  return {
+    success: false,
+    error: res.error || "Failed to send password reset email.",
+  };
+}
+
+export async function resetPassword({ token, password }) {
+  const res = await request("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+
+  if (res.success) {
+    return {
+      success: true,
+      message:
+        res.message ||
+        "Password reset successful. You can now sign in with your new password.",
+    };
+  }
+
+  return {
+    success: false,
+    error: res.error || "Failed to reset password.",
+  };
+}

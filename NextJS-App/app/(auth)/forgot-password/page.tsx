@@ -5,26 +5,39 @@ import Link from "next/link";
 import FormInput from "@/components/FormInput";
 import Button from "@/components/Button";
 import { validateEmail } from "@/lib/validators";
+import { authApi } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setNotice("");
 
     const emailVal = validateEmail(email);
     if (!emailVal.isValid) {
-      setError(emailVal.error);
+      setError(emailVal.error || "Please enter a valid email address.");
       return;
     }
 
-    setNotice(
-      "If an account is associated with this email address, password reset instructions have been sent. Please check your inbox."
-    );
+    setIsSubmitting(true);
+    try {
+      const res = await authApi.forgotPassword(email);
+      if (res.success) {
+        setNotice(
+          res.message ||
+            "If an account is associated with this email address, password reset instructions have been sent. Please check your inbox."
+        );
+      } else {
+        setError(res.error || "Failed to send password reset email.");
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -35,7 +48,7 @@ export default function ForgotPasswordPage() {
             Password Recovery
           </h1>
           <p className="mt-2 text-sm text-text-secondary">
-            Enter your registered email address to receive password reset instructions.
+            Enter your registered email address to receive a password reset link.
           </p>
 
           <form className="mt-6 space-y-4" onSubmit={handleSubmit} noValidate>
@@ -65,8 +78,8 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full">
-              Send Recovery Request
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? "Sending..." : "Send Reset Link"}
             </Button>
           </form>
 

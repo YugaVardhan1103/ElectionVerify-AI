@@ -142,7 +142,10 @@ async function request<T>(
 
     const json = await res.json();
     if (!res.ok) {
-      if (res.status === 401) {
+      if (
+        res.status === 401 ||
+        (res.status === 403 && String(json.error || "").toLowerCase().includes("suspended"))
+      ) {
         clearAuthSession();
       }
       return {
@@ -294,6 +297,47 @@ export const authApi = {
     } finally {
       clearAuthSession();
     }
+  },
+
+  async forgotPassword(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
+    const res = await request<{ message?: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email: email.trim() }),
+    });
+    if (res.success) {
+      return {
+        success: true,
+        message:
+          res.data?.message ||
+          "If an account is associated with this email address, password reset instructions have been sent.",
+      };
+    }
+    return {
+      success: false,
+      error: res.error || "Failed to send password reset email.",
+    };
+  },
+
+  async resetPassword(payload: {
+    token: string;
+    password: string;
+  }): Promise<{ success: boolean; message?: string; error?: string }> {
+    const res = await request<{ message?: string }>("/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    if (res.success) {
+      return {
+        success: true,
+        message:
+          res.data?.message ||
+          "Password reset successful. You can now sign in with your new password.",
+      };
+    }
+    return {
+      success: false,
+      error: res.error || "Failed to reset password.",
+    };
   },
 };
 

@@ -3,19 +3,15 @@ import { Link } from "react-router-dom";
 import FormInput from "../components/FormInput";
 import Button from "../components/Button";
 import { validateEmail } from "../utils/validators.js";
+import { forgotPassword } from "../services/authService.js";
 
-/**
- * ElectionVerify AI - Forgot Password Page
- *
- * Provides a clean client-side interface with clear demonstration notices
- * explaining that reset emails are not dispatched in demo mode.
- */
 function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [statusNotice, setStatusNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setStatusNotice("");
@@ -26,9 +22,17 @@ function ForgotPassword() {
       return;
     }
 
-    setStatusNotice(
-      "If an account matches this email address, password reset instructions have been sent. Please check your inbox."
-    );
+    setIsSubmitting(true);
+    try {
+      const result = await forgotPassword(email);
+      if (result.success) {
+        setStatusNotice(result.message);
+      } else {
+        setError(result.error);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -40,7 +44,7 @@ function ForgotPassword() {
           </h1>
 
           <p className="mt-3 text-sm text-text-secondary">
-            Enter your email address to receive password reset instructions.
+            Enter your email address to receive a password reset link.
           </p>
 
           <form className="mt-6 space-y-5" onSubmit={handleSubmit} noValidate>
@@ -70,8 +74,8 @@ function ForgotPassword() {
               </div>
             )}
 
-            <Button type="submit" className="w-full">
-              Send Reset Request
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? "Sending..." : "Send Reset Link"}
             </Button>
           </form>
 

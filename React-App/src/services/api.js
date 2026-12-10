@@ -97,8 +97,11 @@ export async function request(endpoint, options = {}) {
     const json = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      // Revoke invalid / expired token on 401
-      if (res.status === 401) {
+      // Revoke invalid / expired token on 401 or suspended account on 403
+      if (
+        res.status === 401 ||
+        (res.status === 403 && String(json.error || "").toLowerCase().includes("suspended"))
+      ) {
         clearAuthSession();
       }
       return {

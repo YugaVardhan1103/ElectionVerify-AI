@@ -161,37 +161,6 @@ function Navbar() {
                   d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
-            ) : user?.role === "admin" ? (
-              <>
-                <NavLink
-                  to="/reviewer-queue"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass}
-                >
-                  Review Queue
-                </NavLink>
-                <NavLink
-                  to="/profile"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass}
-                >
-                  Profile
-                </NavLink>
-                <NavLink
-                  to="/admin"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass}
-                >
-                  Admin
-                </NavLink>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded px-2 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  Logout
-                </button>
-              </>
             ) : (
               // Moon icon for Light -> Dark
               <svg
@@ -240,37 +209,6 @@ function Navbar() {
                   d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
-            ) : user?.role === "admin" ? (
-              <>
-                <NavLink
-                  to="/reviewer-queue"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass}
-                >
-                  Review Queue
-                </NavLink>
-                <NavLink
-                  to="/profile"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass}
-                >
-                  Profile
-                </NavLink>
-                <NavLink
-                  to="/admin"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass}
-                >
-                  Admin
-                </NavLink>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded px-2 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  Logout
-                </button>
-              </>
             ) : (
               <svg
                 className="h-4 w-4 text-slate-600 dark:text-slate-300"

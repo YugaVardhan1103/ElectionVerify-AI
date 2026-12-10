@@ -113,6 +113,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    if (user.accountStatus === "Suspended") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Account has been suspended. Please contact an administrator.",
+        },
+        { status: 403 }
+      );
+    }
+
     const token = signToken({
       id: user.id,
       email: user.email,

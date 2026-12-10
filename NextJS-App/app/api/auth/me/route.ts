@@ -74,6 +74,16 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    if (user.accountStatus === "Suspended") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Account has been suspended. Please contact an administrator.",
+        },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       user: formatUserProfile(user),

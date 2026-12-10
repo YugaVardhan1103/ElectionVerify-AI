@@ -26,8 +26,10 @@ model User {
   authProvider  String           @default("local")
   providerId    String?
   preferences   UserPreferences?
-  savedClaims   String[]         @default([])
-  claims        Claim[]
+  savedClaims          String[]         @default([])
+  resetPasswordToken   String?
+  resetPasswordExpires DateTime?
+  claims               Claim[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 

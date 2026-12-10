@@ -150,30 +150,6 @@ export function Navbar() {
                   d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
-            ) : user?.role === "admin" ? (
-              <>
-                <Link
-                  href="/profile"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass("/profile")}
-                >
-                  Profile
-                </Link>
-                <Link
-                  href="/admin"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass("/admin")}
-                >
-                  Admin
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded px-2.5 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  Logout
-                </button>
-              </>
             ) : (
               <svg
                 className="h-5 w-5 text-slate-600 dark:text-slate-300"
@@ -221,30 +197,6 @@ export function Navbar() {
                   d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
                 />
               </svg>
-            ) : user?.role === "admin" ? (
-              <>
-                <Link
-                  href="/profile"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass("/profile")}
-                >
-                  Profile
-                </Link>
-                <Link
-                  href="/admin"
-                  onClick={closeMobileMenu}
-                  className={getLinkClass("/admin")}
-                >
-                  Admin
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded px-2.5 py-1 text-left text-sm font-medium text-danger hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  Logout
-                </button>
-              </>
             ) : (
               <svg
                 className="h-4 w-4 text-slate-600 dark:text-slate-300"
